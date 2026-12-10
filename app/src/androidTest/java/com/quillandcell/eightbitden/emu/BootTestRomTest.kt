@@ -16,7 +16,7 @@ import java.io.File
 import kotlin.math.abs
 
 /**
- * Acceptance test, on a real device or the Android Studio emulator: the ClownMDEmu core
+ * Acceptance test, on a real device or the Android Studio emulator: the FCEUmm core
  * loads through the JNI bridge, boots our homebrew ROM, and produces video, 48 kHz audio and
  * a battery save. (Same checks as native-tests/, but on Android/ARM.)
  */
@@ -44,8 +44,8 @@ class BootTestRomTest {
 
     @Test
     fun a_reportsNtscTiming() {
-        assertEquals(59.94, NativeBridge.nativeFps(), 0.05)
-        assertEquals("the host resamples to 48 kHz", 48000.0, NativeBridge.nativeSampleRate(), 0.5)
+        assertEquals(60.0988, NativeBridge.nativeFps(), 0.05)
+        assertEquals("core outputs 48 kHz natively", 48000.0, NativeBridge.nativeSampleRate(), 0.5)
     }
 
     @Test
@@ -53,7 +53,7 @@ class BootTestRomTest {
         NativeBridge.nativeRunFramesForTest(120)
         val (w, h, colors, hash1) = NativeBridge.nativeLatestFrameInfoForTest().toList()
         assertTrue("frame ${w}x$h", w == 256 && h == 224)
-        assertTrue("only $colors colors - picture is blank", colors >= 8)
+        assertTrue("only $colors colors - picture is blank", colors >= 4)
         NativeBridge.nativeRunFramesForTest(1)
         val hash2 = NativeBridge.nativeLatestFrameInfoForTest()[3]
         assertNotEquals("frames stopped changing", hash1, hash2)
@@ -121,7 +121,7 @@ class BootTestRomTest {
         val state = File(context.cacheDir, "test-slot1.state")
         NativeBridge.nativeRunFramesForTest(5)
         assertNull(NativeBridge.nativeSaveState(state.absolutePath))
-        assertTrue("state file is ${state.length()} bytes", state.length() > 100_000)
+        assertTrue("state file is ${state.length()} bytes", state.length() > 5_000)
         val frame = NativeBridge.nativeCaptureFrame()!!
         assertEquals(256, frame[0])
         assertEquals(224, frame[1])
@@ -130,8 +130,8 @@ class BootTestRomTest {
         assertNull(NativeBridge.nativeLoadState(state.absolutePath))
         assertTrue(NativeBridge.nativeLoadState(File(context.cacheDir, "missing.state").absolutePath) != null)
 
-        // PAR RAM cheat freezes the test ROM's frame counter (and so its scrolling).
-        NativeBridge.nativeSetCheats(arrayOf("FF0001:0000"))
+        // PAR RAM cheat freezes the test ROM's scroll counter ($0012 = 00).
+        NativeBridge.nativeSetCheats(arrayOf("00001200"))
         NativeBridge.nativeRunFramesForTest(2)
         val a = NativeBridge.nativeLatestFrameInfoForTest()[3]
         NativeBridge.nativeRunFramesForTest(1)

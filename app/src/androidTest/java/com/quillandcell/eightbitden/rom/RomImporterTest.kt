@@ -20,7 +20,9 @@ class RomImporterTest {
     fun keepsOnlyOneActiveCopyNamedAfterTheSave() = runTest {
         val first = importer.prepareFromAsset("testrom/den_test_pattern.nes", "Game One", "One")
         assertEquals("Game One.nes", first.file.name)
-        assertEquals("DEN TEST PATTERN", first.header?.title)
+        assertEquals(NesHeader.Format.INES, first.header?.format)
+        assertEquals(0, first.header?.mapper)
+        assertTrue((first.header?.batteryBytes ?: 0) > 0)
 
         val second = importer.prepareFromAsset("testrom/den_test_pattern.nes", "Game Two [1A2B3C4D]", "Two")
         assertEquals(listOf("Game Two [1A2B3C4D].nes"), runDir.listFiles()!!.map { it.name })
