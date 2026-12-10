@@ -191,14 +191,14 @@ class TouchInputTest {
     @Test
     fun controllerMappingDefaultsAndRebinding() {
         val m = ControllerMapping.DEFAULT
-        // A B C on left / bottom / right, Y on top, X and Z on the shoulders, Select = Mode.
-        assertEquals(PadAction.A, m.actionFor(ControllerMapping.KEYCODE_BUTTON_X))
+        // NES: bottom = B, right = A, left / top = Turbo B / Turbo A, L1 flip disk, R1 coin.
         assertEquals(PadAction.B, m.actionFor(ControllerMapping.KEYCODE_BUTTON_A))
-        assertEquals(PadAction.C, m.actionFor(ControllerMapping.KEYCODE_BUTTON_B))
-        assertEquals(PadAction.Y, m.actionFor(ControllerMapping.KEYCODE_BUTTON_Y))
-        assertEquals(PadAction.X, m.actionFor(ControllerMapping.KEYCODE_BUTTON_L1))
-        assertEquals(PadAction.Z, m.actionFor(ControllerMapping.KEYCODE_BUTTON_R1))
-        assertEquals(PadAction.MODE, m.actionFor(ControllerMapping.KEYCODE_BUTTON_SELECT))
+        assertEquals(PadAction.A, m.actionFor(ControllerMapping.KEYCODE_BUTTON_B))
+        assertEquals(PadAction.TURBO_B, m.actionFor(ControllerMapping.KEYCODE_BUTTON_X))
+        assertEquals(PadAction.TURBO_A, m.actionFor(ControllerMapping.KEYCODE_BUTTON_Y))
+        assertEquals(PadAction.FLIP_DISK, m.actionFor(ControllerMapping.KEYCODE_BUTTON_L1))
+        assertEquals(PadAction.INSERT_COIN, m.actionFor(ControllerMapping.KEYCODE_BUTTON_R1))
+        assertEquals(PadAction.SELECT, m.actionFor(ControllerMapping.KEYCODE_BUTTON_SELECT))
         assertEquals(PadAction.REWIND, m.actionFor(ControllerMapping.KEYCODE_BUTTON_L2))
         assertEquals(PadAction.FAST_FORWARD, m.actionFor(ControllerMapping.KEYCODE_BUTTON_R2))
         assertEquals(PadAction.QUICK_SAVE, m.actionFor(ControllerMapping.KEYCODE_BUTTON_THUMBR))
@@ -208,7 +208,7 @@ class TouchInputTest {
         // Put "A" on the bottom button instead: B loses that key, A loses its old one.
         val swapped = m.bind(PadAction.A, ControllerMapping.KEYCODE_BUTTON_A)
         assertEquals(PadAction.A, swapped.actionFor(ControllerMapping.KEYCODE_BUTTON_A))
-        assertNull(swapped.actionFor(ControllerMapping.KEYCODE_BUTTON_X))
+        assertNull(swapped.actionFor(ControllerMapping.KEYCODE_BUTTON_B))
         assertEquals(emptyList<Int>(), swapped.keysFor(PadAction.B))
 
         assertEquals(swapped, ControllerMapping.decode(swapped.encode()))

@@ -43,7 +43,7 @@ class CheatFilesTest {
 
     @Test
     fun plainLists() {
-        val text = "# Mario\nSXIOPO\tInfinite lives\n0005A709\tMoon jump\nAEPPGIZA Level select\n\nnonsense line here\n"
+        val text = "# Mario\nSXIOPO\tInfinite lives\n0005A709\tMoon jump\nAEPPGIZA Level select\n\nbad line here\n"
         val r = CheatFiles.parse(text.toByteArray())
         assertEquals(listOf(
             CheatFiles.Entry("Infinite lives", "SXIOPO", false),

@@ -4,27 +4,27 @@ For Craig and Antigravity (coach / tester / critic). New Den app: **8-Bit Den**,
 Famicom Disk System emulator, package `com.quillandcell.eightbitden`, FCEUmm core, forked from
 Mega Den so it shares the family's UI, library, saves, billing and Den cross-links.
 
-## ⚠️ Build status — read this first
+## Build status (Dec 10, 2026, 2:27 pm, on Craig's PC via run.bat)
 | Check | Status |
 |---|---|
-| FCEUmm core compiles (Linux, Clang/GCC, same CMake file the app uses) | ✅ |
-| Native frontend + core host tests (`native-tests`) | ✅ **266 checks, 0 failures** |
-| Kotlin unit tests, `assembleDebug`, `assembleRelease`, `bundlePaidRelease` | ❌ **NOT RUN YET** |
+| Native frontend + core host tests (`native-tests`, Linux) | ✅ **266 checks, 0 failures** |
+| `testFreemiumDebugUnitTest` / `testPaidDebugUnitTest` | ✅ **89 tests × 2 flavors, 0 failures** |
+| `assembleFreemiumDebug` / `assemblePaidDebug` | ✅ (30 MB APKs, arm64-v8a + armeabi-v7a + x86_64) |
+| `assembleFreemiumRelease` / `assemblePaidRelease` (R8 + NDK release, unsigned) | ✅ 14 MB APKs |
+| `bundlePaidRelease` | ✅ `app/build/outputs/bundle/paidRelease/app-paid-release.aab` (11 MB) |
+| Release APK contents | `libfceumm_libretro.so` + `libdenfrontend.so` for all 3 ABIs, CC0 test ROM, no INTERNET permission |
+| On-device tests (`connectedFreemiumDebugAndroidTest`) and manual play | ⏳ not run (no phone connected) |
 
-**Why:** Gradle needs your Windows PC (Android SDK/NDK), and the PC was **locked** when I got to
-the build step, so I couldn't start it remotely (the cloud machine can't download the Android SDK).
-All Kotlin changes were reviewed by hand but have never been through the compiler. Expect a few
-small compile errors on the first build — that is the first job tonight.
+The first Gradle run found 3 leftovers in unit tests (an old Mega Drive mapping test, B/A buttons a
+little too far apart for the B+A roll zone, and a test whose "junk" word NONSENSE turned out to be a
+valid Game Genie code). All fixed; the second run was clean.
 
-### First thing tonight (5 minutes)
-1. Double-click **`run.bat`** in `C:\Users\Craig\AndroidStudioProjects\NES Emulator`.
-   It runs `tools\job.bat`: both flavors' unit tests, debug + release APKs (arm64-v8a,
-   armeabi-v7a, x86_64) and `bundlePaidRelease`. Output → `run.log`, result → `run.status`.
-2. If it fails, ask Claude (or Antigravity) to "fix the 8-Bit Den build from run.log".
-   Optional: double-click **`start-build-watcher.bat`** and leave the window open — then a
-   remote session can start builds by itself (it creates `build.request`) and fix errors
-   without you. Close the window to stop it. Neither file is part of the app.
-3. Or open the folder in Android Studio → variant `paidDebug` → Run.
+### Building again
+* Double-click **`run.bat`** (unit tests + all APKs + the AAB; log in `run.log`, result in `run.status`).
+* `start-build-watcher.bat` is running in a console window on your PC right now: while it's open, a
+  remote Claude session can start builds by creating `build.request`. Close the window to stop it.
+  Neither file is part of the app.
+* Install on your phone: Android Studio → variant `paidDebug` → Run (or `gradlew installPaidDebug`).
 
 ## What was built
 * **Core:** `third_party/libretro-fceumm` (upstream commit fb919fb, GPLv2+) in `:core-fceumm`,
@@ -95,9 +95,8 @@ small compile errors on the first build — that is the first job tonight.
 16. **NSF:** open an .nsf: music plays (the core's player UI; D-pad changes track).
 
 ## For Antigravity — where bugs would most likely hide
-* Never compiled yet (see top). Most likely spots: `ui/emulator/QuickMenu.kt` (new sections),
-  `emu/EmulatorSession.kt` (palette file + ports + watcher), `ui/home/HomeScreen.kt` (BIOS dialog),
-  `ui/DenViewModel.kt` (imports), `data/library/LibraryScanner.kt` (disc code removed).
+* Newest UI (not yet seen on a screen): `ui/emulator/QuickMenu.kt` (Disk / Arcade / palette /
+  hardware sections), the 💾 / 🪙 chips in `EmulatorScreen.kt`, the BIOS dialog in `HomeScreen.kt`.
 * `input/Players.kt` known-title lists (Zapper / Four Score) — false positives?
 * `emu/EmulatorSession.writePaletteFile` — the "switch away and back" trick for re-reading nes.pal.
 * `app/src/main/cpp/frontend/libretro_host.cpp` — FDS flip timing (`kFdsSwapFrames = 30`), turbo X/Y mapping.

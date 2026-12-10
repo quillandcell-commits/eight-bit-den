@@ -113,14 +113,14 @@ object PadMath {
      * controller. With the turbo row on, Turbo B / Turbo A sit above them (same slant).
      */
     private val PLAIN = listOf(
-        FaceButton(PadBits.B, "B", -0.22f, 0.06f),
-        FaceButton(PadBits.A, "A", 0.22f, -0.06f),
+        FaceButton(PadBits.B, "B", -0.15f, 0.05f),
+        FaceButton(PadBits.A, "A", 0.15f, -0.05f),
     )
     private val WITH_TURBO = listOf(
-        FaceButton(PadBits.B, "B", -0.22f, 0.20f),
-        FaceButton(PadBits.A, "A", 0.22f, 0.08f),
-        FaceButton(PadBits.TURBO_B, "TB", -0.22f, -0.16f),
-        FaceButton(PadBits.TURBO_A, "TA", 0.22f, -0.28f),
+        FaceButton(PadBits.B, "B", -0.15f, 0.20f),
+        FaceButton(PadBits.A, "A", 0.15f, 0.10f),
+        FaceButton(PadBits.TURBO_B, "TB", -0.15f, -0.16f),
+        FaceButton(PadBits.TURBO_A, "TA", 0.15f, -0.26f),
     )
 
     fun faceButtons(turboRow: Boolean): List<FaceButton> = if (turboRow) WITH_TURBO else PLAIN

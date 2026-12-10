@@ -64,6 +64,4 @@ RAR (license), RetroAchievements and Wi-Fi play (need the network; owner's call)
 (needs a 32-bit video path), slow motion (small, v1.1). See COMPETITORS.md §5.
 
 ## D10. Verification limits today
-The Windows PC was locked, so Gradle could not run from here. Native code (core + frontend) was
-built and tested on Linux (266 checks pass). The Kotlin port was reviewed by hand; first Gradle
-build is the first item in HANDOFF.md.
+Gradle was run on the PC once it was unlocked: unit tests, debug and release builds and the AAB all pass (see HANDOFF.md).
