@@ -314,11 +314,16 @@ private fun ResumeNotice(vm: DenViewModel, modifier: Modifier) {
         delay(8000)
         vm.dismissResumeNotice()
     }
-    Surface(color = Color.Black.copy(alpha = 0.75f), shape = RoundedCornerShape(16.dp), modifier = modifier.padding(24.dp)) {
-        Row(Modifier.padding(start = 16.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text("Resumed where you left off", color = Color.White, style = MaterialTheme.typography.bodyMedium)
-            TextButton(onClick = { vm.startFresh() }) { Text("Start fresh") }
-            TextButton(onClick = { vm.dismissResumeNotice() }) { Text("OK") }
+    Surface(color = Color.Black.copy(alpha = 0.75f), shape = RoundedCornerShape(16.dp), modifier = modifier.padding(horizontal = 16.dp, vertical = 24.dp)) {
+        Row(Modifier.padding(start = 16.dp, end = 4.dp, top = 4.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                "Resumed where you left off",
+                color = Color.White,
+                style = MaterialTheme.typography.bodyMedium,
+                modifier = Modifier.weight(1f, fill = false).padding(end = 4.dp),
+            )
+            TextButton(onClick = { vm.startFresh() }) { Text("Start fresh", maxLines = 1, softWrap = false) }
+            TextButton(onClick = { vm.dismissResumeNotice() }) { Text("OK", maxLines = 1, softWrap = false) }
         }
     }
 }
