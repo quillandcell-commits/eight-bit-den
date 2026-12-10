@@ -1,5 +1,7 @@
 package com.quillandcell.eightbitden.ui.library
 
+import com.quillandcell.eightbitden.data.library.SearchMatch
+
 import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -87,12 +89,7 @@ class LibraryViewModel(private val app: DenApplication) : ViewModel() {
         val needle = q.trim()
         val shown = games
             .filter { f == LibraryFilter.ALL || it.isFavorite }
-            .filter {
-                needle.isEmpty() ||
-                    it.displayTitle.contains(needle, ignoreCase = true) ||
-                    it.fileName.contains(needle, ignoreCase = true) ||
-                    (it.headerTitle?.contains(needle, ignoreCase = true) ?: false)
-            }
+            .filter { needle.isEmpty() || SearchMatch.matches(needle, it.displayTitle, it.fileName, it.headerTitle) }
         LibraryUiState(
             loading = false, games = shown, allGames = games, recent = recent, totalGames = games.size,
             folders = folders, query = q, filter = f, scan = scan,
