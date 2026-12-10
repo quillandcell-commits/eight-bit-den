@@ -121,10 +121,6 @@ fun EmulatorScreen(state: EmulatorState, vm: DenViewModel) {
             }
 
             StatusBadge(running, vm, Modifier.align(Alignment.TopCenter).windowInsetsPadding(cutout).padding(top = 12.dp))
-            // One tap: flip the disk (FDS games) / drop a coin (VS arcade games).
-            if (!editingLayout) {
-                QuickActionChips(running, vm, Modifier.align(Alignment.TopStart).windowInsetsPadding(cutout).padding(start = 12.dp, top = 12.dp))
-            }
 
             // Tilt to steer: only with touch controls, and paused while a menu is open.
             TiltDpadEffect(enabled = running.prefs.tiltDpad && touchVisible && !running.paused, onMask = vm::setTiltMask)
@@ -177,6 +173,9 @@ fun EmulatorScreen(state: EmulatorState, vm: DenViewModel) {
             }
 
             // Drawn last so they sit above the touch layer and can be tapped.
+            if (!editingLayout) {
+                QuickActionChips(running, vm, Modifier.align(Alignment.TopStart).windowInsetsPadding(cutout).padding(start = 12.dp, top = 12.dp))
+            }
             if (running.resumedFromAutoSave) {
                 ResumeNotice(vm, Modifier.align(Alignment.Center))
             }
@@ -269,12 +268,17 @@ private fun QuickActionChips(state: EmulatorState.Running, vm: DenViewModel, mod
     androidx.compose.foundation.layout.Row(modifier, horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp)) {
         if (drive != null) {
             Surface(
-                onClick = { vm.fdsAction(com.quillandcell.eightbitden.emu.FdsAction.FLIP) },
+                onClick = {
+                    vm.fdsAction(
+                        if (drive.empty) com.quillandcell.eightbitden.emu.FdsAction.INSERT
+                        else com.quillandcell.eightbitden.emu.FdsAction.FLIP,
+                    )
+                },
                 color = Color.Black.copy(alpha = 0.55f),
                 shape = RoundedCornerShape(50),
             ) {
                 Text(
-                    if (drive.empty) "💾 Inserting…" else "💾 ${drive.sideLabel} · Flip",
+                    if (drive.empty) "💾 ${drive.sideLabel} · Insert" else "💾 ${drive.sideLabel} · Flip",
                     color = Color.White,
                     style = MaterialTheme.typography.labelLarge,
                     modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
