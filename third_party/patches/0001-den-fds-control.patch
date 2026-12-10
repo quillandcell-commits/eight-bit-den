@@ -1,0 +1,50 @@
+diff -ru a/src/fds.c b/src/fds.c
+--- a/src/fds.c	2026-12-10 17:32:03.829379151 +0000
++++ b/src/fds.c	2026-12-10 17:32:03.831379151 +0000
+@@ -827,3 +827,46 @@
+ 
+ 	FreeFDSMemory();
+ }
++
++/* ---- 8-Bit Den patch 0001: Famicom Disk System control for the frontend ----------------
++ * FCEUmm has no libretro disk-control interface; RetroArch users flip disks with the L / R
++ * buttons. 8-Bit Den shows a "Disk 1 side A - Flip / Eject / Insert" control instead, so the
++ * frontend needs to read the drive state and drive it directly. Exported with the retro_
++ * prefix so the core's link.T keeps them visible. */
++#if defined(_WIN32)
++#define DEN_EXPORT __declspec(dllexport)
++#else
++#define DEN_EXPORT __attribute__((visibility("default")))
++#endif
++
++/* -1 = not a disk game. Else bits 0-3: number of sides, bits 4-7: selected side (0 = disk 1
++ * side A, 1 = disk 1 side B, ...), bit 8: drive empty (disk ejected). */
++DEN_EXPORT int retro_den_fds_status(void) {
++	if (!GameInfo || GameInfo->type != GIT_FDS || TotalSides == 0)
++		return -1;
++	return (int)(TotalSides & 0x0F) | ((int)(SelectDisk & 0x0F) << 4) | (InDisk == 255 ? 0x100 : 0);
++}
++
++/* 0 = eject, 1 = insert the selected side, 2 = select the next side (drive must be empty),
++ * 3 = select side [arg]. Returns the new status (see above). */
++DEN_EXPORT int retro_den_fds_command(int command, int arg) {
++	if (retro_den_fds_status() < 0)
++		return -1;
++	switch (command) {
++	case 0:
++		if (InDisk != 255) FCEU_FDSInsert(-1);
++		break;
++	case 1:
++		if (InDisk == 255) FCEU_FDSInsert(-1);
++		break;
++	case 2:
++		if (InDisk == 255) FCEU_FDSSelect();
++		break;
++	case 3:
++		if (InDisk == 255 && arg >= 0 && (uint32_t)arg < TotalSides) SelectDisk = (uint8_t)arg;
++		break;
++	default:
++		break;
++	}
++	return retro_den_fds_status();
++}

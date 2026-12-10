@@ -1,0 +1,59 @@
+# Android Studio / Gradle
+.gradle/
+.kotlin/
+build/
+app/build/
+core-fceumm/build/
+app/.cxx/
+core-fceumm/.cxx/
+.cxx/
+local.properties
+captures/
+.externalNativeBuild/
+*.iml
+.idea/
+.DS_Store
+*.apk
+*.aab
+
+# Signing keys: never publish these
+*.jks
+*.keystore
+keystore.properties
+
+# Your own games and saves: never commit or publish these
+test-roms/
+*.nes
+*.fds
+*.unf
+*.unif
+*.nsf
+*.zip
+*.7z
+*.sav
+*.srm
+disksys.rom
+*.pal
+# (the one exception: our own homebrew test ROM)
+!app/src/main/assets/testrom/den_test_pattern.nes
+
+# Signed release outputs
+app/release/
+
+# Delivery archive
+*.tgz
+
+# Release-build leftovers from Android Studio's signing wizard
+app/*/release/
+*.dm
+
+# Files set aside to delete by hand
+_to_delete/
+
+# Overnight build-runner outputs
+run.log
+run.status
+.overnight/
+
+# Remote build trigger
+build.request
