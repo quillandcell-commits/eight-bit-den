@@ -1,0 +1,1 @@
+:app:testPaidDebugUnitTest :app:testFreemiumDebugUnitTest :app:installPaidDebug

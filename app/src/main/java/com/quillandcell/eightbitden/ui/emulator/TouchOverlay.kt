@@ -239,6 +239,8 @@ private fun DrawScope.pill(
     measurer: TextMeasurer, small: Boolean = false,
 ) {
     val corner = CornerRadius(min(box.width, box.height) / 2f)
+    // Dark backing first, so SELECT / START stay readable over bright game screens (sky levels).
+    drawRoundRect(Color.Black.copy(alpha = 0.45f), Offset(box.left, box.top), Size(box.width, box.height), corner)
     drawRoundRect(if (active) pressed else base, Offset(box.left, box.top), Size(box.width, box.height), corner)
     drawRoundRect(line, Offset(box.left, box.top), Size(box.width, box.height), corner, style = Stroke(2f))
     label(text, Offset(box.centerX, box.centerY), box.height * (if (small) 0.42f else 0.55f), line, measurer)

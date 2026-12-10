@@ -58,13 +58,16 @@ data class TouchLayout(
             ),
         )
 
-        /** Landscape: picture in the middle, controls on both sides. */
+        /**
+         * Landscape: picture in the middle, every control in the black side bars (on a 20:9 phone
+         * a 4:3 picture leaves ~20 % of the width on each side), so nothing covers the game.
+         */
         val LANDSCAPE_DEFAULT = TouchLayout(
             mapOf(
-                ControlId.DPAD to Placement(0.11f, 0.64f),
-                ControlId.FACE to Placement(0.87f, 0.66f),
-                ControlId.SELECT to Placement(0.43f, 0.93f),
-                ControlId.START to Placement(0.57f, 0.93f),
+                ControlId.DPAD to Placement(0.095f, 0.62f),
+                ControlId.FACE to Placement(0.905f, 0.62f),
+                ControlId.SELECT to Placement(0.065f, 0.93f),
+                ControlId.START to Placement(0.935f, 0.93f),
                 ControlId.REWIND to Placement(0.06f, 0.33f),
                 ControlId.FAST_FORWARD to Placement(0.94f, 0.33f),
                 ControlId.MENU to Placement(0.97f, 0.05f),

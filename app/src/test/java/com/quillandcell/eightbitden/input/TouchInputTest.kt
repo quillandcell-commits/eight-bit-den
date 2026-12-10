@@ -214,4 +214,23 @@ class TouchInputTest {
         assertEquals(swapped, ControllerMapping.decode(swapped.encode()))
         assertEquals(ControllerMapping.DEFAULT, ControllerMapping.decode("nonsense"))
     }
+
+    @Test
+    fun landscapeControlsStayInTheSideBarsOfA43Picture() {
+        // 20:9 phone (2772x1272 px, density 2.75): a full-height 4:3 picture is 1696 px wide.
+        val w = 2772f; val h = 1272f
+        val pictureLeft = (w - h * 4f / 3f) / 2f
+        val pictureRight = w - pictureLeft
+        val g = TouchGeometry(w, h, density = 2.75f, layout = TouchLayout.LANDSCAPE_DEFAULT)
+        for (id in ControlId.entries) {
+            val b = g.box(id)!!
+            assertTrue("$id ($b) covers the picture", b.right <= pictureLeft || b.left >= pictureRight)
+        }
+        // The drawn face buttons too (the box is wider than the buttons).
+        val face = g.box(ControlId.FACE)!!
+        for ((button, offset) in PadMath.faceButtonCenters(face.width, face.height, true)) {
+            val left = face.centerX + offset.first - face.width * PadMath.FACE_BUTTON_RADIUS
+            assertTrue("${button.label} covers the picture", left >= pictureRight)
+        }
+    }
 }
