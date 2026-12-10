@@ -1,1 +1,1 @@
-:app:testPaidDebugUnitTest :app:testFreemiumDebugUnitTest :app:installPaidDebug
+:app:testFreemiumDebugUnitTest :app:testPaidDebugUnitTest :app:assembleFreemiumDebug :app:assemblePaidDebug :app:assembleFreemiumRelease :app:assemblePaidRelease :app:bundlePaidRelease
