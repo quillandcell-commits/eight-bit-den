@@ -227,6 +227,9 @@ class DenViewModel(private val app: DenApplication) : ViewModel() {
     fun insertCoin() = session.insertCoin()
 
     // ---- palettes ----
+    private val _customPaletteName = MutableStateFlow(app.globalSettings.customPaletteName)
+    val customPaletteName: StateFlow<String?> = _customPaletteName.asStateFlow()
+
     /** Imports the player's own .pal file as the Custom palette (applied right away). */
     fun importPalette(uri: Uri) = viewModelScope.launch {
         val result = withContext(Dispatchers.IO) {
@@ -234,19 +237,20 @@ class DenViewModel(private val app: DenApplication) : ViewModel() {
                 val bytes = app.contentResolver.openInputStream(uri)?.use { RomReader.readLimited(it, 4096, "That file is too large to be a palette") }
                     ?: throw java.io.IOException("Couldn't open that file")
                 java.io.File(session.systemDir, Palettes.CUSTOM_FILE).writeBytes(Palettes.validate(bytes))
-                val name = uri.lastPathSegment?.substringAfterLast('/')?.substringAfterLast(':') ?: "custom.pal"
+                val name = androidx.documentfile.provider.DocumentFile.fromSingleUri(app, uri)?.name
+                    ?: uri.lastPathSegment?.substringAfterLast('/')?.substringAfterLast(':')
+                    ?: "custom.pal"
                 app.globalSettings.customPaletteName = name
                 name
             }
         }
         result.onSuccess { name ->
+            _customPaletteName.value = name
             session.notify("Palette \"$name\" added")
             session.updateDisplay { it.copy(palette = NesPalette.CUSTOM) }
             session.reloadPalette()
         }.onFailure { session.notify(it.message ?: "Couldn't use that palette") }
     }
-
-    fun customPaletteName(): String? = app.globalSettings.customPaletteName
 
     // ---- Famicom Disk System BIOS (the player's own file) ----
     private val _fdsBios = MutableStateFlow(FdsBios.status(session.systemDir))

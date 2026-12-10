@@ -127,6 +127,8 @@ class EmulatorSession(
 
     private var coreReady = false
     @Volatile private var gameLoaded = false
+    /** Custom/Monochrome palette changed while paused: finish the reload once frames run again. */
+    private var pendingCustomPaletteReload = false
 
     private var currentGameId: Long? = null
     private var currentSaveName: String? = null
@@ -338,6 +340,7 @@ class EmulatorSession(
         NativeBridge.nativeUnloadGame()  // the host writes <game>.srm here (save guard applies)
         currentSaveName?.let { saveSync?.push(it) }
         gameLoaded = false
+        pendingCustomPaletteReload = false
         stopCounting()
         reportPlayTime()
         currentGameId = null
@@ -381,6 +384,15 @@ class EmulatorSession(
             setRewindingNative(false)
         } else {
             startCounting()
+            if (pendingCustomPaletteReload) {
+                pendingCustomPaletteReload = false
+                sessionScope.launch {
+                    kotlinx.coroutines.delay(50) // let FCEUmm run a couple frames with "default" so it reloads nes.pal
+                    if (gameLoaded && running?.display?.palette?.coreValue == "custom") {
+                        NativeBridge.nativeSetOption("fceumm_palette", "custom")
+                    }
+                }
+            }
         }
     }
 
@@ -573,7 +585,11 @@ class EmulatorSession(
     private fun applyCoreOptions(d: DisplaySettings) {
         // Run-ahead is done by our frontend (FCEUmm has no such option).
         NativeBridge.nativeSetRunAhead(d.runAhead)
-        NativeBridge.nativeSetOption("fceumm_palette", d.palette.coreValue)
+        // If a custom/monochrome reload is deferred until unpause, keep "default" set so the
+        // first resumed frames trigger FCEUmm's palette change check before switching back.
+        if (!pendingCustomPaletteReload || d.palette.coreValue != "custom") {
+            NativeBridge.nativeSetOption("fceumm_palette", d.palette.coreValue)
+        }
         val v = if (d.cropOverscan) "8" else "0"
         NativeBridge.nativeSetOption("fceumm_overscan_v_top", v)
         NativeBridge.nativeSetOption("fceumm_overscan_v_bottom", v)
@@ -611,7 +627,15 @@ class EmulatorSession(
         }
         if (reload && gameLoaded && p.coreValue == "custom") {
             NativeBridge.nativeSetOption("fceumm_palette", "default")
-            kotlinx.coroutines.delay(60)   // a few frames: the core applies options between frames
+            if (running?.paused == true) {
+                // Quick Menu pauses the emulation thread, so no frames run until resume.
+                pendingCustomPaletteReload = true
+            } else {
+                pendingCustomPaletteReload = false
+                kotlinx.coroutines.delay(60)   // a few frames: the core applies options between frames
+            }
+        } else {
+            pendingCustomPaletteReload = false
         }
     }
 

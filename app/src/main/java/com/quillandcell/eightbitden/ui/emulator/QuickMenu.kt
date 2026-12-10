@@ -259,10 +259,11 @@ fun QuickMenu(
             }
             Text(d.palette.description, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             if (d.palette == NesPalette.CUSTOM) {
+                val customName by vm.customPaletteName.collectAsStateWithLifecycle()
                 val pickPalette = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri -> uri?.let { vm.importPalette(it) } }
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     FilledTonalButton(onClick = { pickPalette.launch(arrayOf("*/*")) }) { Text("Choose .pal file") }
-                    Text(vm.customPaletteName() ?: "No palette file yet (showing grey until you pick one)", style = MaterialTheme.typography.bodySmall)
+                    Text(customName ?: "No palette file yet (showing grey until you pick one)", style = MaterialTheme.typography.bodySmall)
                 }
             }
             SettingSwitch(
