@@ -17,6 +17,14 @@ class DenFamilyTest {
     }
 
     @Test
+    fun cartridgeDenIsLiveAndShownInReleaseBuilds() {
+        val cart = DenFamily.byPackage("com.quillandcell.cartridgeden")!!
+        assertTrue(cart.listed)
+        assertTrue(DenFamily.siblingsOf(self).any { it.packageName == "com.quillandcell.cartridgeden" })
+        assertTrue(com.quillandcell.eightbitden.den.DenFamily.APPS.first { it.key == "cartden" }.listed)
+    }
+
+    @Test
     fun familyIsConsistent() {
         assertTrue("this app must be in the family", DenFamily.byPackage(self) != null)
         assertEquals(DenFamily.apps.size, DenFamily.apps.map { it.packageName }.toSet().size)

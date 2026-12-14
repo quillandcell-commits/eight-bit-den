@@ -64,6 +64,9 @@ $3.99, Nostalgia.NES Pro €4.69; 8-Bit Den has more features than either (COMPE
 2. Bump `versionCode` / `versionName` in `app/build.gradle.kts`.
 3. `gradlew bundlePaidRelease` → `app/build/outputs/bundle/paidRelease/app-paid-release.aab`.
 
+## Release notes
+* **1.0.1 (versionCode 2):** Added a link to Cartridge Den, our GBA/GBC/GB emulator.
+
 ## GPL compliance checklist (each release)
 * [ ] Push and tag the exact release commit to `github.com/quillandcell-commits/eight-bit-den` (public),
       including `third_party/` (FCEUmm + patch 0001, Oboe, LZ4, clownresampler) and build files.
