@@ -56,7 +56,7 @@ $3.99, Nostalgia.NES Pro €4.69; 8-Bit Den has more features than either (COMPE
 ## Policy forms
 * Data safety: no data collected / shared. Paid edition requests **no permissions**.
 * Content rating: Everyone / PEGI 3. Ads: none. Target audience: 13+. App access: no login.
-* Privacy policy URL: https://quillandcell.com/privacy/eight-bit-den/ (page: `docs/privacy-eight-bit-den.html`).
+* Privacy policy URL: https://quillandcell.com/eight-bit-den/privacy/ (page: `docs/privacy-eight-bit-den.html`).
 
 ## Release steps
 1. Create `D:\Keys\eightbitden.jks` (alias `eightbitden`) and `keystore.properties` next to

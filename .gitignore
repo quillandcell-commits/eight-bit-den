@@ -57,3 +57,9 @@ run.status
 
 # Remote build trigger
 build.request
+# store shoot working files
+store-assets/screenshots/raw/
+store-assets/shoot/backup/
+store-assets/shoot/go.txt
+tools/build-signed-aab.log
+tools/gradle-output.txt

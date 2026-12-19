@@ -1,0 +1,8 @@
+# cleanup: remove pushed files, restore emulator settings, shut it down
+serial emulator-5554
+sh am force-stop com.quillandcell.eightbitden
+sh rm -rf /sdcard/Download/DemoGames /sdcard/edshoot
+sh am broadcast -a com.android.systemui.demo -e command exit
+sh settings put system user_rotation 0
+sh settings put system accelerometer_rotation 1
+win "%LOCALAPPDATA%\Android\Sdk\platform-tools\adb.exe" -s emulator-5554 emu kill

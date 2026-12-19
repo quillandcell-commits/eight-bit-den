@@ -1,0 +1,48 @@
+GOOGLE PLAY LISTING: 8-Bit Den   (package com.quillandcell.eightbitden, Quill and Cell LLC)
+Upload the PAID edition: app\release\8BitDen-1.0.1.aab (built by "Build signed AAB.bat").
+"NES" is used only to say what the app plays. Never use Nintendo logos, console images or
+commercial game footage in the icon, screenshots or video.
+
+APP NAME (max 30)
+8-Bit Den: NES Emulator
+
+SHORT DESCRIPTION (max 80)
+Play your .nes, .fds and .unf games. Rewind, cheats, CRT filters. No ads.
+
+FULL DESCRIPTION
+8-Bit Den is a cozy, ad-free NES emulator for the 8-bit games you own. Point it at a folder and your library fills up with clean game titles, then just play. It runs on the open-source FCEUmm engine, which supports 200+ cartridge boards.
+
+Launch price: $0.99 for a limited time. One purchase, everything included: no ads, no subscriptions, no in-app purchases, ever.
+
+• Authentic picture: 13 colour palettes (NTSC composite, Sony CXA2025AS, Smooth, Wavebeam, classic RGB, monochrome and more) or your own .pal file. Overscan crop, 4:3 TV, 8:7 raw pixels or full screen, integer scaling, sharp bilinear, CRT scanlines, LCD grid, and a composite / S-Video / RGB cable filter.
+• Better than the original: remove the 8-sprite limit to stop flicker, overclock the CPU to cut slowdown, and switch NTSC / PAL / Dendy per game.
+• Rewind and fast-forward: hold to go back in time (your in-game saves are never rewound), 2x or 4x speed.
+• Save anywhere: unlimited save states with pictures, auto-save when you leave, and resume exactly where you left off.
+• Controls your way: responsive touch pad with diagonal assist, Turbo A / Turbo B buttons with adjustable speed, button styles and a drag-and-resize layout editor for portrait and landscape.
+• Controllers: Bluetooth and USB controllers (Xbox, PlayStation, 8BitDo, Backbone) work instantly, with remapping and up to four players.
+• Light gun: tap the screen to aim and fire in light-gun games.
+• Disk System and VS arcade games: one-tap Flip disk (add the BIOS file from your own Disk System once) and an Insert coin button.
+• Cheats and ROM hacks: Game Genie (6 and 8 letters), Pro Action Replay and raw codes, .cht import, and .ips / .bps / .ups patches applied without changing your files.
+• Your saves: export battery saves as .sav for PC emulators and flash carts, or keep them in a sync folder.
+• Your files: .nes (iNES and NES 2.0), .unf, .fds and .nsf, also inside .zip or .7z. Picked with Android's file picker: no storage permission needed.
+
+No ads. No tracking. No account. No internet permission.
+
+8-Bit Den doesn't include any games or BIOS files. Only play games you own.
+8-Bit Den is free software under the GNU GPL v3. Source code: https://github.com/quillandcell-commits/eight-bit-den
+8-Bit Den is not affiliated with or endorsed by Nintendo.
+
+RELEASE NOTES (1.0.1)
+First release. Welcome to the Den!
+
+When the $0.99 sale ends: delete the "Launch price" paragraph from the full description.
+
+CATEGORY / SETTINGS
+App or game: Game. Category: Arcade (same as the other Den apps - change in the console if they differ).
+Paid, $3.99, 90-minute free trial; $0.99 launch sale scheduled after approval.
+Contact email: support@quillandcell.com   Website: https://quillandcell.com
+Privacy policy: https://quillandcell.com/eight-bit-den/privacy/
+Content rating: Everyone. Target audience: 13+. Ads: no. App access: no login needed.
+Data safety: no data collected or shared.
+Graphics: store-assets\play\playstore_icon_512.png, feature_graphic_1024x500.png
+Screenshots (in order): store-assets\screenshots\store\01 ... 08

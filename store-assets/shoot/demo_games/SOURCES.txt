@@ -1,0 +1,13 @@
+Demo games used ONLY for 8-Bit Den store screenshots (never bundled in the app).
+
+Lawn Mower (2011) by Shiru
+  Source: https://github.com/sehugg/lawn-mower-nes (bin/game.dasm.rom, mirror of Shiru's release)
+  License: public domain ("The game and its source code are released into Public Domain" - game.dasm header)
+
+Thwaite v0.04 by Damian Yerrick (pinobatch)
+  Source: https://github.com/pinobatch/thwaite-nes/releases/tag/v0.04 (thwaite.nes)
+  License: GNU GPL v3 or later (LICENSE.txt in the repo); source code is public at the link above
+
+Concentration Room v0.02a by Damian Yerrick (pinobatch)
+  Source: https://github.com/pinobatch/croom-nes/releases/tag/v0.02a (croom.nes)
+  License: GNU GPL v3 or later (LICENSE.txt in the repo); source code is public at the link above
