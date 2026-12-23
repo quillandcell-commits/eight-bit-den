@@ -1,0 +1,78 @@
+<en-US>
+New: grid and list library views, search, sorting and automatic cover art.
+• Optional cover art download: only game names are sent, and you can turn it off in Settings
+• Your own covers: long-press a game → Set cover…, or keep pictures next to your games
+• More from the Den now links all eight Den emulators
+</en-US>
+<es-419>
+Novedades: vistas de biblioteca en mosaico y lista, búsqueda, orden y portadas automáticas.
+• Descarga opcional de portadas: solo se envía el nombre del juego y puedes desactivarla en Ajustes
+• Tus propias portadas: mantén pulsado un juego → "Set cover…"
+• «Más del Den» ahora enlaza los ocho emuladores Den
+</es-419>
+<es-US>
+Novedades: vistas de biblioteca en mosaico y lista, búsqueda, orden y portadas automáticas.
+• Descarga opcional de portadas: solo se envía el nombre del juego y puedes desactivarla en Ajustes
+• Tus propias portadas: mantén pulsado un juego → "Set cover…"
+• «Más del Den» ahora enlaza los ocho emuladores Den
+</es-US>
+<es-ES>
+Novedades: vistas de biblioteca en mosaico y lista, búsqueda, orden y portadas automáticas.
+• Descarga opcional de portadas: solo se envía el nombre del juego y puedes desactivarla en Ajustes
+• Tus propias portadas: mantén pulsado un juego → "Set cover…"
+• «Más del Den» ahora enlaza los ocho emuladores Den
+</es-ES>
+<pt-BR>
+Novidades: biblioteca em grade e em lista, busca, ordenação e capas automáticas.
+• Download opcional de capas: só o nome do jogo é enviado, e você pode desativar nas Configurações
+• Suas próprias capas: toque e segure um jogo → "Set cover…"
+• "Mais do Den" agora mostra os oito emuladores Den
+</pt-BR>
+<fr-FR>
+Nouveau : bibliothèque en mosaïque ou en liste, recherche, tri et jaquettes automatiques.
+• Téléchargement facultatif des jaquettes : seul le nom du jeu est envoyé, désactivable dans les Réglages
+• Vos propres jaquettes : appui long sur un jeu → "Set cover…"
+• « Plus du Den » présente désormais les huit émulateurs Den
+</fr-FR>
+<de-DE>
+Neu: Bibliothek als Kacheln oder Liste, Suche, Sortierung und automatische Cover.
+• Optionaler Cover-Download: Nur der Spielname wird gesendet, abschaltbar in den Einstellungen
+• Eigene Cover: Spiel lange drücken → "Set cover…"
+• „Mehr aus dem Den“ zeigt jetzt alle acht Den-Emulatoren
+</de-DE>
+<it-IT>
+Novità: libreria a griglia o a elenco, ricerca, ordinamento e copertine automatiche.
+• Download facoltativo delle copertine: viene inviato solo il nome del gioco, disattivabile nelle Impostazioni
+• Copertine tue: tieni premuto un gioco → "Set cover…"
+• "Altro dal Den" ora mostra tutti e otto gli emulatori Den
+</it-IT>
+<ja-JP>
+新機能：ライブラリーのタイル／リスト表示、検索、並べ替え、カバーアートの自動取得。
+• カバーアートのダウンロードは任意：送信されるのはゲーム名だけで、設定でオフにできます
+• 自分のカバー：ゲームを長押し →「Set cover…」
+•「More from the Den」に8つのDenエミュレーターすべてを掲載
+</ja-JP>
+<ko-KR>
+새 기능: 라이브러리 타일/목록 보기, 검색, 정렬, 커버 아트 자동 표시.
+• 커버 아트 다운로드는 선택 사항: 게임 이름만 전송되며 설정에서 끌 수 있습니다
+• 나만의 커버: 게임을 길게 누르기 → "Set cover…"
+• 'More from the Den'에서 Den 에뮬레이터 8종을 모두 소개합니다
+</ko-KR>
+<id>
+Baru: tampilan perpustakaan petak dan daftar, pencarian, pengurutan, dan sampul otomatis.
+• Unduhan sampul opsional: hanya nama game yang dikirim, bisa dimatikan di Setelan
+• Sampul sendiri: tekan lama sebuah game → "Set cover…"
+• "More from the Den" kini menampilkan kedelapan emulator Den
+</id>
+<tr-TR>
+Yeni: döşeme ve liste kütüphane görünümü, arama, sıralama ve otomatik kapak resimleri.
+• İsteğe bağlı kapak indirme: yalnızca oyunun adı gönderilir, Ayarlar'dan kapatılabilir
+• Kendi kapakların: bir oyuna uzun bas → "Set cover…"
+• "More from the Den" artık sekiz Den emülatörünün hepsini gösteriyor
+</tr-TR>
+<pl-PL>
+Nowości: biblioteka w kafelkach i na liście, wyszukiwanie, sortowanie i automatyczne okładki.
+• Opcjonalne pobieranie okładek: wysyłana jest tylko nazwa gry, można to wyłączyć w Ustawieniach
+• Własne okładki: przytrzymaj grę → "Set cover…"
+• „More from the Den” pokazuje teraz wszystkie osiem emulatorów Den
+</pl-PL>

@@ -6,7 +6,7 @@ on the **FCEUmm** libretro core. By Quill and Cell LLC. Licensed under the **GNU
 16-Bit Den, Mega Den, Disc Den, Den64).
 
 * Bring your own files: no games, no Disk System BIOS (disksys.rom) and no box art are included.
-* No ads, no tracking, no accounts, no internet permission.
+* No ads, no tracking, no accounts. The internet is used only for optional cover-art downloads (game name in an HTTPS image request).
 
 Read first: [`HANDOFF.md`](HANDOFF.md) · architecture: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) ·
 decisions: [`docs/DECISIONS.md`](docs/DECISIONS.md) · competitors and gaps: [`docs/COMPETITORS.md`](docs/COMPETITORS.md) ·

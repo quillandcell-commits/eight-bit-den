@@ -1,8 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <!-- No permissions at all: games are opened through the system file picker (SAF),
-         and the app never goes online (no ads, no tracking, no accounts). -->
+    <!-- Games are opened through the system file picker (SAF): no storage permission.
+         INTERNET is used for ONE thing only, optional cover-art downloads (covers/Covers.kt):
+         an HTTPS image request whose address holds the game's name. No ads, tracking or accounts.
+         ACCESS_NETWORK_STATE lets automatic cover downloads wait for Wi-Fi (unmetered). -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
 
     <uses-feature android:glEsVersion="0x00030000" android:required="true" />
     <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
@@ -16,6 +20,7 @@
         <package android:name="com.quillandcell.bitden" />
         <package android:name="com.quillandcell.megaden" />
         <package android:name="com.quillandcell.discden" />
+        <package android:name="com.quillandcell.portableden" />
         <package android:name="com.quillandcell.den64" />
     </queries>
 
@@ -28,6 +33,7 @@
         android:enableOnBackInvokedCallback="true"
         android:icon="@mipmap/ic_launcher"
         android:isGame="true"
+        android:networkSecurityConfig="@xml/network_security_config"
         android:label="@string/app_name"
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"

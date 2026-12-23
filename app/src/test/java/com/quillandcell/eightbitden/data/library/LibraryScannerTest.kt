@@ -313,4 +313,29 @@ class LibraryScannerTest {
         assertEquals(8192, g.sramSizeBytes)
     }
 
+    @Test
+    fun findsCoverImagesNextToGamesAndInCoversFolders() {
+        tree.put("Lawn Mower.nes", rom(1))
+        tree.put("Lawn Mower.png", ByteArray(10))                    // next to the game
+        tree.put("RPGs/Mana Tale (Japan).nes", rom(2))
+        tree.put("RPGs/covers/Mana Tale (Japan).JPG", ByteArray(10)) // "covers" folder beside it
+        tree.put("Star Hero.zip", zipOf("Star Hero.nes", rom(3)))
+        tree.put("Covers/Star Hero.webp", ByteArray(10))             // top-level covers folder
+        tree.put("Nothing.nes", rom(4))
+        tree.put("Nothing.txt", ByteArray(10))                       // not a picture
+
+        scanner.scanFolder(1, tree)
+
+        assertEquals("tree:/Lawn Mower.png", store.byName("Lawn Mower.nes").localCoverUri)
+        assertEquals("tree:/RPGs/covers/Mana Tale (Japan).JPG", store.byName("Mana Tale (Japan).nes").localCoverUri)
+        assertEquals("tree:/Covers/Star Hero.webp", store.byName("Star Hero.zip").localCoverUri)
+        assertNull(store.byName("Nothing.nes").localCoverUri)
+
+        // A picture added later is picked up without re-reading the (unchanged) game.
+        tree.put("Nothing.jpeg", ByteArray(10))
+        tree.opened.clear()
+        scanner.scanFolder(1, tree)
+        assertEquals("tree:/Nothing.jpeg", store.byName("Nothing.nes").localCoverUri)
+        assertTrue(tree.opened.isEmpty())
+    }
 }

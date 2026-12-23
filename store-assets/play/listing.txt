@@ -1,5 +1,5 @@
 GOOGLE PLAY LISTING: 8-Bit Den   (package com.quillandcell.eightbitden, Quill and Cell LLC)
-Upload the PAID edition: app\release\8BitDen-1.0.1.aab (built by "Build signed AAB.bat").
+Upload the PAID edition: app\release\8BitDen-1.1.0.aab (signed in Android Studio).
 "NES" is used only to say what the app plays. Never use Nintendo logos, console images or
 commercial game footage in the icon, screenshots or video.
 
@@ -7,13 +7,14 @@ APP NAME (max 30)
 8-Bit Den: NES Emulator
 
 SHORT DESCRIPTION (max 80)
-Play your .nes, .fds and .unf games. Rewind, cheats, CRT filters. No ads.
+NES emulator for your .nes & .fds games: box art, save states, rewind, cheats.
 
 FULL DESCRIPTION
-8-Bit Den is a cozy, ad-free NES emulator for the 8-bit games you own. Point it at a folder and your library fills up with clean game titles, then just play. It runs on the open-source FCEUmm engine, which supports 200+ cartridge boards.
+8-Bit Den is a fast, cozy NES emulator for Android that plays the classic 8-bit games you own. Point it at your games folder and your retro library fills up with box art and clean titles, then just play, with save states, rewind, cheats and controller support. Powered by the open-source FCEUmm engine (200+ cartridge boards), it runs smoothly on phones, tablets and Android gaming handhelds. Try it for 90 minutes before you buy.
 
-Launch price: $0.99 for a limited time. One purchase, everything included: no ads, no subscriptions, no in-app purchases, ever.
+One purchase, everything included: no ads, no subscriptions, no in-app purchases, ever.
 
+• Your library, your way: cover tiles or a compact list, sorting (A–Z, recently played, most played, recently added) and instant search. Box art downloads automatically if you allow it, or use your own pictures.
 • Authentic picture: 13 colour palettes (NTSC composite, Sony CXA2025AS, Smooth, Wavebeam, classic RGB, monochrome and more) or your own .pal file. Overscan crop, 4:3 TV, 8:7 raw pixels or full screen, integer scaling, sharp bilinear, CRT scanlines, LCD grid, and a composite / S-Video / RGB cable filter.
 • Better than the original: remove the 8-sprite limit to stop flicker, overclock the CPU to cut slowdown, and switch NTSC / PAL / Dendy per game.
 • Rewind and fast-forward: hold to go back in time (your in-game saves are never rewound), 2x or 4x speed.
@@ -26,16 +27,16 @@ Launch price: $0.99 for a limited time. One purchase, everything included: no ad
 • Your saves: export battery saves as .sav for PC emulators and flash carts, or keep them in a sync folder.
 • Your files: .nes (iNES and NES 2.0), .unf, .fds and .nsf, also inside .zip or .7z. Picked with Android's file picker: no storage permission needed.
 
-No ads. No tracking. No account. No internet permission.
+Optional cover art download; no ads, no tracking, no accounts. Only the game's name is sent, to fetch its picture, and you can turn it off in Settings.
 
-8-Bit Den doesn't include any games or BIOS files. Only play games you own.
+8-Bit Den doesn't include any games, BIOS files or box art. Only play games you own.
 8-Bit Den is free software under the GNU GPL v3. Source code: https://github.com/quillandcell-commits/eight-bit-den
 8-Bit Den is not affiliated with or endorsed by Nintendo.
 
-RELEASE NOTES (1.0.1)
-First release. Welcome to the Den!
+TRANSLATIONS (12 languages): eightbitden_translations.txt (Play Console > Store listing > Import a file)
 
-When the $0.99 sale ends: delete the "Launch price" paragraph from the full description.
+RELEASE NOTES (1.1.0): see release_notes_1.1.0.txt (all 13 languages)
+
 
 CATEGORY / SETTINGS
 App or game: Game. Category: Arcade (same as the other Den apps - change in the console if they differ).
@@ -43,6 +44,6 @@ Paid, $3.99, 90-minute free trial; $0.99 launch sale scheduled after approval.
 Contact email: support@quillandcell.com   Website: https://quillandcell.com
 Privacy policy: https://quillandcell.com/eight-bit-den/privacy/
 Content rating: Everyone. Target audience: 13+. Ads: no. App access: no login needed.
-Data safety: no data collected or shared.
+Data safety (1.1.0): no data collected or shared. Cover downloads send only a game name in an image URL (not user data). See docs/STORE_LISTING.md.
 Graphics: store-assets\play\playstore_icon_512.png, feature_graphic_1024x500.png
 Screenshots (in order): store-assets\screenshots\store\01 ... 08

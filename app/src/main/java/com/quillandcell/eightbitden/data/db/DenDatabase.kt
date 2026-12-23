@@ -14,13 +14,15 @@ import androidx.room.RoomDatabase
         CheatEntity::class,
         GameSettingsEntity::class,
     ],
-    version = 3,
+    version = 4,
     exportSchema = true, // JSON schemas in app/schemas/: keep every version, migrations are checked against them
     autoMigrations = [
         // v2: game_settings.crop_overscan + run_ahead (new nullable columns, no data changes)
         AutoMigration(from = 1, to = 2),
         // v3 (8-Bit Den): game_settings.palette, crop_sides, ntsc_filter, no_sprite_limit, overclock
         AutoMigration(from = 2, to = 3),
+        // v4: games.local_cover_uri (cover image found next to the game file)
+        AutoMigration(from = 3, to = 4),
     ],
 )
 abstract class DenDatabase : RoomDatabase() {

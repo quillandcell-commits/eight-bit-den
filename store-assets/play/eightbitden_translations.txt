@@ -1,0 +1,229 @@
+8-Bit Den store listing translations (v1.1.0, Dec 23, 2026)
+
+=== Spanish (Latin America) – es-419 ===
+App name: 8-Bit Den: Emulador de NES
+Short description: Emulador de NES para tus juegos .nes y .fds: portadas, guardado rápido y trucos.
+Full description:
+8-Bit Den es un emulador de NES acogedor para los juegos de 8 bits que tienes. Elige tu carpeta y tu biblioteca se llena de portadas y títulos limpios; luego, a jugar. Usa el motor de código abierto FCEUmm, compatible con más de 200 placas de cartucho. Pruébalo durante 90 minutos antes de comprarlo.
+
+• Tu biblioteca a tu manera: mosaico de portadas o lista, orden (A–Z, jugados recientemente, más jugados, añadidos recientemente) y búsqueda. Las portadas se descargan solas si lo permites, o usa tus propias imágenes.
+• Imagen auténtica: 13 paletas o tu propio archivo .pal, recorte de overscan, escalado entero, scanlines CRT, rejilla LCD y filtro de cable compuesto / S-Video / RGB.
+• Mejor que el original: sin parpadeo de sprites, overclock de la CPU y NTSC / PAL / Dendy por juego.
+• Rebobina y avanza rápido (2x o 4x); estados de guardado ilimitados con imágenes, guardado automático y reanudación.
+• Controles a tu manera: cruceta táctil con turbo y editor de diseño, mandos Bluetooth y USB, hasta 4 jugadores y pistola de luz.
+• Juegos de Disk System (con el archivo BIOS de tu propio Disk System) y arcade VS; trucos Game Genie y Pro Action Replay; parches .ips / .bps / .ups.
+• Archivos: .nes, .unf, .fds y .nsf, también dentro de .zip o .7z.
+• Un solo precio, todo incluido. Descarga opcional de portadas; sin anuncios, sin rastreo, sin cuentas. Solo se envía el nombre del juego para obtener su imagen, y puedes desactivarlo en Ajustes.
+
+8-Bit Den no incluye juegos, archivos BIOS ni portadas. Juega solo a juegos que tengas.
+8-Bit Den es software libre (GNU GPL v3). Código fuente: https://github.com/quillandcell-commits/eight-bit-den
+8-Bit Den no está afiliado a Nintendo ni cuenta con su respaldo.
+
+=== Spanish (United States) – es-US ===
+App name: 8-Bit Den: Emulador de NES
+Short description: Emulador de NES para tus juegos .nes y .fds: portadas, guardado rápido y trucos.
+Full description:
+8-Bit Den es un emulador de NES acogedor para los juegos de 8 bits que tienes. Elige tu carpeta y tu biblioteca se llena de portadas y títulos limpios; luego, a jugar. Usa el motor de código abierto FCEUmm, compatible con más de 200 placas de cartucho. Pruébalo durante 90 minutos antes de comprarlo.
+
+• Tu biblioteca a tu manera: mosaico de portadas o lista, orden (A–Z, jugados recientemente, más jugados, añadidos recientemente) y búsqueda. Las portadas se descargan solas si lo permites, o usa tus propias imágenes.
+• Imagen auténtica: 13 paletas o tu propio archivo .pal, recorte de overscan, escalado entero, scanlines CRT, rejilla LCD y filtro de cable compuesto / S-Video / RGB.
+• Mejor que el original: sin parpadeo de sprites, overclock de la CPU y NTSC / PAL / Dendy por juego.
+• Rebobina y avanza rápido (2x o 4x); estados de guardado ilimitados con imágenes, guardado automático y reanudación.
+• Controles a tu manera: cruceta táctil con turbo y editor de diseño, mandos Bluetooth y USB, hasta 4 jugadores y pistola de luz.
+• Juegos de Disk System (con el archivo BIOS de tu propio Disk System) y arcade VS; trucos Game Genie y Pro Action Replay; parches .ips / .bps / .ups.
+• Archivos: .nes, .unf, .fds y .nsf, también dentro de .zip o .7z.
+• Un solo precio, todo incluido. Descarga opcional de portadas; sin anuncios, sin rastreo, sin cuentas. Solo se envía el nombre del juego para obtener su imagen, y puedes desactivarlo en Ajustes.
+
+8-Bit Den no incluye juegos, archivos BIOS ni portadas. Juega solo a juegos que tengas.
+8-Bit Den es software libre (GNU GPL v3). Código fuente: https://github.com/quillandcell-commits/eight-bit-den
+8-Bit Den no está afiliado a Nintendo ni cuenta con su respaldo.
+
+=== Spanish (Spain) – es-ES ===
+App name: 8-Bit Den: Emulador de NES
+Short description: Emulador de NES para tus juegos .nes y .fds: portadas, guardado rápido y trucos.
+Full description:
+8-Bit Den es un emulador de NES acogedor para los juegos de 8 bits que tienes. Elige tu carpeta y tu biblioteca se llena de portadas y títulos limpios; luego, a jugar. Usa el motor de código abierto FCEUmm, compatible con más de 200 placas de cartucho. Pruébalo durante 90 minutos antes de comprarlo.
+
+• Tu biblioteca a tu manera: mosaico de portadas o lista, orden (A–Z, jugados recientemente, más jugados, añadidos recientemente) y búsqueda. Las portadas se descargan solas si lo permites, o usa tus propias imágenes.
+• Imagen auténtica: 13 paletas o tu propio archivo .pal, recorte de overscan, escalado entero, scanlines CRT, rejilla LCD y filtro de cable compuesto / S-Video / RGB.
+• Mejor que el original: sin parpadeo de sprites, overclock de la CPU y NTSC / PAL / Dendy por juego.
+• Rebobina y avanza rápido (2x o 4x); estados de guardado ilimitados con imágenes, guardado automático y reanudación.
+• Controles a tu manera: cruceta táctil con turbo y editor de diseño, mandos Bluetooth y USB, hasta 4 jugadores y pistola de luz.
+• Juegos de Disk System (con el archivo BIOS de tu propio Disk System) y arcade VS; trucos Game Genie y Pro Action Replay; parches .ips / .bps / .ups.
+• Archivos: .nes, .unf, .fds y .nsf, también dentro de .zip o .7z.
+• Un solo precio, todo incluido. Descarga opcional de portadas; sin anuncios, sin rastreo, sin cuentas. Solo se envía el nombre del juego para obtener su imagen, y puedes desactivarlo en Ajustes.
+
+8-Bit Den no incluye juegos, archivos BIOS ni portadas. Juega solo a juegos que tengas.
+8-Bit Den es software libre (GNU GPL v3). Código fuente: https://github.com/quillandcell-commits/eight-bit-den
+8-Bit Den no está afiliado a Nintendo ni cuenta con su respaldo.
+
+=== Portuguese (Brazil) – pt-BR ===
+App name: 8-Bit Den: Emulador de NES
+Short description: Emulador de NES para seus jogos .nes e .fds: capas, save states e cheats.
+Full description:
+8-Bit Den é um emulador de NES aconchegante para os jogos de 8 bits que você possui. Escolha sua pasta e a biblioteca se enche de capas e títulos limpos; depois é só jogar. Usa o motor de código aberto FCEUmm, compatível com mais de 200 placas de cartucho. Experimente por 90 minutos antes de comprar.
+
+• Sua biblioteca do seu jeito: grade de capas ou lista, ordenação (A–Z, jogados recentemente, mais jogados, adicionados recentemente) e busca. As capas são baixadas automaticamente se você permitir, ou use suas próprias imagens.
+• Imagem autêntica: 13 paletas ou seu próprio arquivo .pal, corte de overscan, escala inteira, scanlines CRT, grade LCD e filtro de cabo composto / S-Video / RGB.
+• Melhor que o original: sem piscar de sprites, overclock da CPU e NTSC / PAL / Dendy por jogo.
+• Volte no tempo e acelere (2x ou 4x); save states ilimitados com imagens, salvamento automático e retomada.
+• Controles do seu jeito: direcional de toque com turbo e editor de layout, controles Bluetooth e USB, até 4 jogadores e pistola de luz.
+• Jogos de Disk System (com o arquivo BIOS do seu próprio Disk System) e arcade VS; cheats Game Genie e Pro Action Replay; patches .ips / .bps / .ups.
+• Arquivos: .nes, .unf, .fds e .nsf, também dentro de .zip ou .7z.
+• Um único preço, tudo incluído. Download opcional de capas; sem anúncios, sem rastreamento, sem contas. Só o nome do jogo é enviado para buscar a imagem, e você pode desativar isso nas Configurações.
+
+8-Bit Den não inclui jogos, arquivos BIOS nem capas. Jogue apenas jogos que você possui.
+8-Bit Den é software livre (GNU GPL v3). Código-fonte: https://github.com/quillandcell-commits/eight-bit-den
+8-Bit Den não é afiliado nem endossado pela Nintendo.
+
+=== French (France) – fr-FR ===
+App name: 8-Bit Den : Émulateur NES
+Short description: Émulateur NES pour vos jeux .nes et .fds : jaquettes, sauvegardes, codes.
+Full description:
+8-Bit Den est un émulateur NES chaleureux pour les jeux 8 bits que vous possédez. Choisissez votre dossier : la bibliothèque se remplit de jaquettes et de titres propres, il ne reste qu'à jouer. Il repose sur le moteur open source FCEUmm, compatible avec plus de 200 cartes de cartouche. Essayez-le pendant 90 minutes avant d'acheter.
+
+• Votre bibliothèque, à votre façon : mosaïque de jaquettes ou liste, tri (A–Z, joués récemment, les plus joués, ajoutés récemment) et recherche. Les jaquettes se téléchargent toutes seules si vous l'autorisez, ou utilisez vos propres images.
+• Image authentique : 13 palettes ou votre fichier .pal, rognage de l'overscan, mise à l'échelle entière, scanlines CRT, grille LCD et filtre de câble composite / S-Video / RGB.
+• Mieux que l'original : plus de scintillement des sprites, overclocking du processeur, NTSC / PAL / Dendy par jeu.
+• Retour arrière et avance rapide (x2 ou x4) ; sauvegardes instantanées illimitées avec images, sauvegarde et reprise automatiques.
+• Commandes sur mesure : croix tactile avec turbo et éditeur de disposition, manettes Bluetooth et USB, jusqu'à 4 joueurs, pistolet optique.
+• Jeux Disk System (avec le fichier BIOS de votre propre Disk System) et arcade VS ; codes Game Genie et Pro Action Replay ; patchs .ips / .bps / .ups.
+• Fichiers : .nes, .unf, .fds et .nsf, aussi dans des .zip ou .7z.
+• Un seul prix, tout compris. Téléchargement facultatif des jaquettes ; pas de publicité, pas de pistage, pas de compte. Seul le nom du jeu est envoyé pour obtenir son image, et vous pouvez le désactiver dans les Réglages.
+
+8-Bit Den n'inclut aucun jeu, fichier BIOS ni jaquette. Ne jouez qu'à des jeux que vous possédez.
+8-Bit Den est un logiciel libre (GNU GPL v3). Code source : https://github.com/quillandcell-commits/eight-bit-den
+8-Bit Den n'est ni affilié à Nintendo ni approuvé par Nintendo.
+
+=== German – de-DE ===
+App name: 8-Bit Den: NES-Emulator
+Short description: NES-Emulator für deine .nes- und .fds-Spiele: Cover, Speicherstände, Cheats.
+Full description:
+8-Bit Den ist ein gemütlicher NES-Emulator für die 8-Bit-Spiele, die du besitzt. Wähle deinen Ordner, und deine Bibliothek füllt sich mit Covern und sauberen Titeln – dann einfach spielen. Basis ist die Open-Source-Engine FCEUmm, die über 200 Modul-Platinen unterstützt. Teste es 90 Minuten lang, bevor du kaufst.
+
+• Deine Bibliothek, wie du willst: Cover-Kacheln oder Liste, Sortierung (A–Z, zuletzt gespielt, meistgespielt, zuletzt hinzugefügt) und Suche. Cover werden automatisch geladen, wenn du es erlaubst – oder nimm deine eigenen Bilder.
+• Authentisches Bild: 13 Farbpaletten oder deine eigene .pal-Datei, Overscan-Zuschnitt, ganzzahlige Skalierung, CRT-Scanlines, LCD-Raster und Composite- / S-Video- / RGB-Kabelfilter.
+• Besser als das Original: kein Sprite-Flackern, CPU-Übertaktung und NTSC / PAL / Dendy pro Spiel.
+• Zurückspulen und Vorspulen (2x oder 4x); unbegrenzte Speicherstände mit Bildern, automatisches Speichern und Fortsetzen.
+• Steuerung nach Wunsch: Touch-Steuerkreuz mit Turbo und Layout-Editor, Bluetooth- und USB-Controller, bis zu 4 Spieler und Lichtpistole.
+• Disk-System-Spiele (mit der BIOS-Datei deines eigenen Disk Systems) und VS-Arcade-Spiele; Game-Genie- und Pro-Action-Replay-Cheats; .ips- / .bps- / .ups-Patches.
+• Dateien: .nes, .unf, .fds und .nsf, auch in .zip oder .7z.
+• Ein Preis, alles inklusive. Optionaler Cover-Download; keine Werbung, kein Tracking, keine Konten. Nur der Spielname wird gesendet, um das Bild zu laden, und du kannst es in den Einstellungen abschalten.
+
+8-Bit Den enthält keine Spiele, BIOS-Dateien oder Cover. Spiele nur Spiele, die du besitzt.
+8-Bit Den ist freie Software (GNU GPL v3). Quellcode: https://github.com/quillandcell-commits/eight-bit-den
+8-Bit Den steht in keiner Verbindung zu Nintendo und wird nicht von Nintendo unterstützt.
+
+=== Italian – it-IT ===
+App name: 8-Bit Den: Emulatore NES
+Short description: Emulatore NES per i tuoi giochi .nes e .fds: copertine, salvataggi, trucchi.
+Full description:
+8-Bit Den è un accogliente emulatore NES per i giochi a 8 bit che possiedi. Scegli la tua cartella e la libreria si riempie di copertine e titoli puliti: poi si gioca. Usa il motore open source FCEUmm, compatibile con oltre 200 schede di cartuccia. Provalo per 90 minuti prima di acquistarlo.
+
+• La tua libreria, a modo tuo: griglia di copertine o elenco, ordinamento (A–Z, giocati di recente, più giocati, aggiunti di recente) e ricerca. Le copertine si scaricano da sole se lo consenti, oppure usa le tue immagini.
+• Immagine autentica: 13 palette o il tuo file .pal, ritaglio dell'overscan, scala intera, scanline CRT, griglia LCD e filtro cavo composito / S-Video / RGB.
+• Meglio dell'originale: niente sfarfallio degli sprite, overclock della CPU e NTSC / PAL / Dendy per gioco.
+• Riavvolgi e avanza veloce (2x o 4x); salvataggi rapidi illimitati con immagini, salvataggio e ripresa automatici.
+• Controlli a modo tuo: croce direzionale touch con turbo ed editor del layout, controller Bluetooth e USB, fino a 4 giocatori e pistola ottica.
+• Giochi Disk System (con il file BIOS del tuo Disk System) e arcade VS; trucchi Game Genie e Pro Action Replay; patch .ips / .bps / .ups.
+• File: .nes, .unf, .fds e .nsf, anche dentro .zip o .7z.
+• Un solo prezzo, tutto incluso. Download facoltativo delle copertine; niente pubblicità, niente tracciamento, niente account. Viene inviato solo il nome del gioco per ottenere l'immagine, e puoi disattivarlo nelle Impostazioni.
+
+8-Bit Den non include giochi, file BIOS né copertine. Gioca solo ai giochi che possiedi.
+8-Bit Den è software libero (GNU GPL v3). Codice sorgente: https://github.com/quillandcell-commits/eight-bit-den
+8-Bit Den non è affiliato né approvato da Nintendo.
+
+=== Japanese – ja-JP ===
+App name: 8-Bit Den: ファミコン エミュレーター
+Short description: 手持ちの.nes・.fdsゲーム用NESエミュレーター。カバーアート、ステートセーブ、巻き戻し、チート。
+Full description:
+8-Bit Denは、あなたが持っている8ビットゲームのための、居心地のよいNESエミュレーターです。フォルダーを選ぶだけで、ライブラリーがカバーアートと見やすいタイトルで埋まります。あとは遊ぶだけ。200種類以上のカートリッジ基板に対応したオープンソースのFCEUmmエンジンを使用しています。購入前に90分間お試しいただけます。
+
+• 自分好みのライブラリー：カバーのタイル表示またはリスト表示、並べ替え（A–Z、最近プレイ、プレイ時間順、最近追加）と検索。許可すればボックスアートを自動でダウンロード。自分の画像も使えます。
+• 本物の映像：13種類のパレットや自作の.palファイル、オーバースキャンのカット、整数倍スケーリング、CRTスキャンライン、液晶グリッド、コンポジット／S端子／RGBケーブルフィルター。
+• オリジナル以上：スプライトのちらつきを解消、CPUオーバークロック、ゲームごとにNTSC／PAL／Dendyを切り替え。
+• 巻き戻しと早送り（2倍・4倍）、画像つきの無制限ステートセーブ、オートセーブと続きから再開。
+• 自由な操作：ターボつきタッチパッドとレイアウト編集、Bluetooth・USBコントローラー、最大4人プレイ、光線銃。
+• ディスクシステム（ご自身の本体のBIOSファイルが必要）とVSアーケードのゲーム、ゲームジニー／プロアクションリプレイのチート、.ips／.bps／.upsパッチ。
+• 対応ファイル：.nes、.unf、.fds、.nsf（.zip・.7z内も可）。
+• 一度の購入ですべて利用可能。カバーアートのダウンロードは任意です。広告なし、トラッキングなし、アカウント不要。画像を取得するために送信されるのはゲーム名だけで、設定でオフにできます。
+
+8-Bit Denにはゲーム、BIOSファイル、ボックスアートは含まれていません。ご自身が所有するゲームのみをプレイしてください。
+8-Bit Denはフリーソフトウェア（GNU GPL v3）です。ソースコード：https://github.com/quillandcell-commits/eight-bit-den
+8-Bit Denは任天堂とは提携しておらず、任天堂の承認を受けたものではありません。
+
+=== Korean – ko-KR ===
+App name: 8-Bit Den: NES 에뮬레이터
+Short description: 내 .nes·.fds 게임용 NES 에뮬레이터. 커버 아트, 상태 저장, 되감기, 치트.
+Full description:
+8-Bit Den은 여러분이 소유한 8비트 게임을 위한 아늑한 NES 에뮬레이터입니다. 폴더를 고르면 라이브러리가 커버 아트와 깔끔한 제목으로 채워지고, 바로 플레이할 수 있습니다. 200종 이상의 카트리지 보드를 지원하는 오픈 소스 FCEUmm 엔진으로 동작합니다. 구매 전에 90분 동안 사용해 보세요.
+
+• 내 마음대로 라이브러리: 커버 타일 또는 목록 보기, 정렬(가나다순, 최근 플레이, 많이 플레이, 최근 추가)과 검색. 허용하면 박스 아트를 자동으로 내려받고, 내 사진을 쓸 수도 있습니다.
+• 정통 화면: 13가지 팔레트 또는 나만의 .pal 파일, 오버스캔 자르기, 정수 배율, CRT 스캔라인, LCD 격자, 컴포지트 / S-Video / RGB 케이블 필터.
+• 원작보다 더 좋게: 스프라이트 깜빡임 제거, CPU 오버클럭, 게임별 NTSC / PAL / Dendy 전환.
+• 되감기와 빨리 감기(2배 또는 4배), 그림이 있는 무제한 상태 저장, 자동 저장과 이어하기.
+• 원하는 대로 조작: 터보 버튼과 레이아웃 편집기가 있는 터치 패드, 블루투스 및 USB 컨트롤러, 최대 4인 플레이, 광선총.
+• 디스크 시스템 게임(본인 기기의 BIOS 파일 필요)과 VS 아케이드 게임, 게임 지니 및 프로 액션 리플레이 치트, .ips / .bps / .ups 패치.
+• 파일: .nes, .unf, .fds, .nsf(.zip 또는 .7z 안의 파일도 가능).
+• 한 번 구매로 모든 기능 포함. 커버 아트 다운로드는 선택 사항이며 광고, 추적, 계정이 없습니다. 이미지를 가져오기 위해 게임 이름만 전송되며 설정에서 끌 수 있습니다.
+
+8-Bit Den에는 게임, BIOS 파일, 박스 아트가 포함되어 있지 않습니다. 직접 소유한 게임만 플레이하세요.
+8-Bit Den은 자유 소프트웨어(GNU GPL v3)입니다. 소스 코드: https://github.com/quillandcell-commits/eight-bit-den
+8-Bit Den은 Nintendo와 제휴하거나 Nintendo의 보증을 받지 않았습니다.
+
+=== Indonesian – id ===
+App name: 8-Bit Den: Emulator NES
+Short description: Emulator NES untuk game .nes & .fds milikmu: sampul, save state, cheat.
+Full description:
+8-Bit Den adalah emulator NES yang nyaman untuk game 8-bit milikmu. Pilih foldermu, perpustakaan langsung terisi sampul dan judul yang rapi, lalu tinggal main. Berjalan dengan mesin open source FCEUmm yang mendukung lebih dari 200 papan kartrid. Coba selama 90 menit sebelum membeli.
+
+• Perpustakaan sesukamu: tampilan petak sampul atau daftar, urutan (A–Z, baru dimainkan, paling sering dimainkan, baru ditambahkan) dan pencarian. Sampul diunduh otomatis jika kamu izinkan, atau pakai gambarmu sendiri.
+• Gambar autentik: 13 palet atau file .pal milikmu, potong overscan, skala bulat, scanline CRT, kisi LCD, dan filter kabel komposit / S-Video / RGB.
+• Lebih baik dari aslinya: tanpa kedip sprite, overclock CPU, dan NTSC / PAL / Dendy per game.
+• Putar balik dan percepat (2x atau 4x); save state tanpa batas dengan gambar, simpan otomatis, dan lanjutkan.
+• Kontrol sesukamu: tombol arah sentuh dengan turbo dan editor tata letak, kontroler Bluetooth dan USB, hingga 4 pemain, dan light gun.
+• Game Disk System (dengan file BIOS dari Disk System milikmu) dan arcade VS; cheat Game Genie dan Pro Action Replay; patch .ips / .bps / .ups.
+• File: .nes, .unf, .fds, dan .nsf, juga di dalam .zip atau .7z.
+• Satu harga, semua termasuk. Unduhan sampul opsional; tanpa iklan, tanpa pelacakan, tanpa akun. Hanya nama game yang dikirim untuk mengambil gambarnya, dan bisa dimatikan di Setelan.
+
+8-Bit Den tidak menyertakan game, file BIOS, maupun sampul. Mainkan hanya game yang kamu miliki.
+8-Bit Den adalah perangkat lunak bebas (GNU GPL v3). Kode sumber: https://github.com/quillandcell-commits/eight-bit-den
+8-Bit Den tidak berafiliasi dengan atau didukung oleh Nintendo.
+
+=== Turkish – tr-TR ===
+App name: 8-Bit Den: NES Emülatörü
+Short description: .nes ve .fds oyunların için NES emülatörü: kapaklar, kayıt durumları, hileler.
+Full description:
+8-Bit Den, sahip olduğun 8-bit oyunlar için sıcacık bir NES emülatörü. Klasörünü seç, kütüphanen kapak resimleri ve temiz başlıklarla dolsun, sonra oyna. 200'den fazla kartuş kartını destekleyen açık kaynaklı FCEUmm motoruyla çalışır. Satın almadan önce 90 dakika dene.
+
+• Kütüphanen, senin tarzın: kapak döşemeleri veya liste, sıralama (A–Z, son oynanan, en çok oynanan, son eklenen) ve arama. İzin verirsen kutu resimleri otomatik iner; istersen kendi resimlerini kullan.
+• Gerçekçi görüntü: 13 renk paleti veya kendi .pal dosyan, overscan kırpma, tam sayı ölçekleme, CRT tarama çizgileri, LCD ızgarası ve kompozit / S-Video / RGB kablo filtresi.
+• Orijinalinden iyi: sprite titremesi yok, CPU hız aşırtma ve oyuna göre NTSC / PAL / Dendy.
+• Geri sarma ve hızlı ileri (2x veya 4x); resimli sınırsız kayıt durumu, otomatik kayıt ve kaldığın yerden devam.
+• İstediğin kontroller: turbolu dokunmatik yön tuşu ve yerleşim düzenleyici, Bluetooth ve USB kontrolcüler, 4 oyuncuya kadar ve ışık tabancası.
+• Disk System oyunları (kendi Disk System'ının BIOS dosyasıyla) ve VS arcade oyunları; Game Genie ve Pro Action Replay hileleri; .ips / .bps / .ups yamaları.
+• Dosyalar: .nes, .unf, .fds ve .nsf; .zip veya .7z içinde de olur.
+• Tek fiyat, her şey dahil. İsteğe bağlı kapak resmi indirme; reklam yok, takip yok, hesap yok. Resmi almak için yalnızca oyunun adı gönderilir ve Ayarlar'dan kapatabilirsin.
+
+8-Bit Den oyun, BIOS dosyası veya kutu resmi içermez. Yalnızca sahip olduğun oyunları oyna.
+8-Bit Den özgür yazılımdır (GNU GPL v3). Kaynak kodu: https://github.com/quillandcell-commits/eight-bit-den
+8-Bit Den, Nintendo ile bağlantılı değildir ve Nintendo tarafından onaylanmamıştır.
+
+=== Polish – pl-PL ===
+App name: 8-Bit Den: Emulator NES
+Short description: Emulator NES do twoich gier .nes i .fds: okładki, zapisy stanu, cofanie, kody.
+Full description:
+8-Bit Den to przytulny emulator NES do 8-bitowych gier, które posiadasz. Wybierz folder, a biblioteka wypełni się okładkami i czytelnymi tytułami – potem już tylko graj. Działa na otwartym silniku FCEUmm, który obsługuje ponad 200 płytek kartridży. Wypróbuj przez 90 minut przed zakupem.
+
+• Biblioteka po twojemu: kafelki z okładkami lub lista, sortowanie (A–Z, ostatnio grane, najczęściej grane, ostatnio dodane) i wyszukiwanie. Okładki pobierają się same, jeśli na to pozwolisz, albo użyj własnych obrazów.
+• Autentyczny obraz: 13 palet lub własny plik .pal, przycinanie overscanu, skalowanie całkowite, linie CRT, siatka LCD i filtr kabla kompozytowego / S-Video / RGB.
+• Lepiej niż w oryginale: bez migotania sprite'ów, podkręcanie CPU i NTSC / PAL / Dendy dla każdej gry.
+• Cofanie i przyspieszanie (2x lub 4x); nieograniczone zapisy stanu z obrazkami, autozapis i wznawianie.
+• Sterowanie po twojemu: dotykowy krzyżak z turbo i edytor układu, kontrolery Bluetooth i USB, do 4 graczy oraz pistolet świetlny.
+• Gry Disk System (z plikiem BIOS z twojego własnego Disk System) i automaty VS; kody Game Genie i Pro Action Replay; łatki .ips / .bps / .ups.
+• Pliki: .nes, .unf, .fds i .nsf, także w .zip lub .7z.
+• Jedna cena, wszystko w zestawie. Opcjonalne pobieranie okładek; bez reklam, bez śledzenia, bez kont. Wysyłana jest tylko nazwa gry, by pobrać jej obraz, i możesz to wyłączyć w Ustawieniach.
+
+8-Bit Den nie zawiera gier, plików BIOS ani okładek. Graj tylko w gry, które posiadasz.
+8-Bit Den to wolne oprogramowanie (GNU GPL v3). Kod źródłowy: https://github.com/quillandcell-commits/eight-bit-den
+8-Bit Den nie jest powiązany z firmą Nintendo ani przez nią wspierany.

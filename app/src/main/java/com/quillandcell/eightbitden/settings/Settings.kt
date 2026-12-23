@@ -156,6 +156,26 @@ class GlobalSettings(context: Context) {
             putBoolean("tilt_dpad", v.tiltDpad)
         }
 
+    /** Library layout: "GRID" (cover tiles) or "LIST". */
+    var libraryView: String
+        get() = prefs.getString("library_view", null) ?: "GRID"
+        set(v) = prefs.edit { putString("library_view", v) }
+
+    /** Library order: LibrarySort name. */
+    var librarySort: String
+        get() = prefs.getString("library_sort", null) ?: "A_Z"
+        set(v) = prefs.edit { putString("library_sort", v) }
+
+    /** "Download cover art" (Settings). On by default; nothing is fetched before the first-launch question is answered. */
+    var coverDownload: Boolean
+        get() = prefs.getBoolean("cover_download", true)
+        set(v) = prefs.edit { putBoolean("cover_download", v) }
+
+    /** The one-time "Download cover art for your games?" question was answered. */
+    var coverPromptAnswered: Boolean
+        get() = prefs.getBoolean("cover_prompt_answered", false)
+        set(v) = prefs.edit { putBoolean("cover_prompt_answered", v) }
+
     /** The first-run "how it works" cards have been seen (or skipped). */
     var welcomeSeen: Boolean
         get() = prefs.getBoolean("welcome_seen", false)

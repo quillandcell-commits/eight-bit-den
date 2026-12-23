@@ -8,7 +8,7 @@ $3.99, Nostalgia.NES Pro €4.69; 8-Bit Den has more features than either (COMPE
 
 **App name (30):** `8-Bit Den: Retro 8-bit Emulator`
 
-**Short description (80):** `8-bit console emulator: disk games, light gun, palettes, rewind. No ads.`
+**Short description (80):** `8-bit console emulator: disk games, light gun, palettes, rewind.` (1.1.0: `Play your .nes, .fds and .unf games. Cover art, rewind, cheats, CRT filters.`)
 
 **Full description:**
 
@@ -41,7 +41,7 @@ $3.99, Nostalgia.NES Pro €4.69; 8-Bit Den has more features than either (COMPE
 > **Your files.** .nes (iNES and NES 2.0), .unf, .fds and .nsf, also inside .zip or .7z. Pick a folder
 > with Android's file picker — no storage permission. Clean game titles, favourites, recently played, search.
 >
-> **No ads. No tracking. No account. No internet permission.**
+> **Optional cover art download; no ads, no tracking, no accounts.**
 >
 > 8-Bit Den comes with **no games and no BIOS files**. Play only game files you own and made from your
 > own cartridges and disks. Free software (GPLv3): github.com/quillandcell-commits/eight-bit-den.
@@ -66,9 +66,14 @@ $3.99, Nostalgia.NES Pro €4.69; 8-Bit Den has more features than either (COMPE
 
 ## Release notes
 * **1.0.1 (versionCode 2):** Added a link to Cartridge Den, our GBA/GBC/GB emulator.
+* **1.0.2 (versionCode 3):** "More from the Den" now links all seven Den apps; refreshed the Den64 icon.
+
+**Listing rule (Dec 21, 2026):** no "no ads", "free", "sale", price or "limited time" wording in the title or short description (Play Console flags it as promotional). Every English listing change must also be made in the 13 translated listings.
 
 ## GPL compliance checklist (each release)
 * [ ] Push and tag the exact release commit to `github.com/quillandcell-commits/eight-bit-den` (public),
       including `third_party/` (FCEUmm + patch 0001, Oboe, LZ4, clownresampler) and build files.
 * [ ] In-app ⚙ → Open source licenses shows GPLv2, GPLv3, Apache-2.0, NOTICES and both source links.
 * [ ] Store description has the source link. `keystore.properties` / `*.jks` not in the repo.
+
+* **1.1.0 (versionCode 4):** Library grid / list views, sorting, search; cover art (own picture, local image, optional download from libretro-thumbnails, generated tile). Adds INTERNET + ACCESS_NETWORK_STATE, used only for cover downloads.

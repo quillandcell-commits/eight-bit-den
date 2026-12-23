@@ -67,8 +67,11 @@ data class GameEntity(
     @ColumnInfo(name = "last_played_at") val lastPlayedAt: Long? = null,
     @ColumnInfo(name = "play_time_seconds") val playTimeSeconds: Long = 0,
     @ColumnInfo(name = "is_favorite") val isFavorite: Boolean = false,
-    /** Optional screenshot the user took in-game. Never downloaded box art. */
+    /** The player's own cover: "Set cover…" or an in-game screenshot (app-private file). Wins over everything. */
     @ColumnInfo(name = "cover_path") val coverPath: String? = null,
+    // Added in schema v4:
+    /** An image next to the game file, or in a "covers" folder, with the same name (SAF document URI). */
+    @ColumnInfo(name = "local_cover_uri") val localCoverUri: String? = null,
 )
 
 /** Slot 0 = automatic "resume" state; 1..n = manual slots (free tier: 1 manual slot). */

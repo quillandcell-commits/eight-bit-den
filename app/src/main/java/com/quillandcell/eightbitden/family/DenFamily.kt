@@ -35,7 +35,7 @@ object DenFamily {
             tagline = "Plays your 8-bit .nes, .fds and .unf games",
             color = 0xFF3B6EA8,
             extensions = setOf("nes", "fds", "unf", "unif", "nsf"),
-            listed = false,
+            listed = true,
         ),
         DenApp(
             packageName = "com.quillandcell.cartridgeden",
@@ -89,6 +89,15 @@ object DenFamily {
             tagline = "Plays your 64-bit .z64, .n64 and .v64 games",
             color = 0xFFB0702A,
             extensions = setOf("z64", "n64", "v64"),
+            listed = true,
+        ),
+        DenApp(
+            packageName = "com.quillandcell.portableden",
+            name = "Portable Den",
+            badge = "Handheld",
+            tagline = "Plays your .iso, .cso and .chd handheld games",
+            color = 0xFF2F7FA8,
+            extensions = setOf("cso"), // .iso / .chd / .pbp are shared with disc systems: not counted
             listed = true,
         ),
     )

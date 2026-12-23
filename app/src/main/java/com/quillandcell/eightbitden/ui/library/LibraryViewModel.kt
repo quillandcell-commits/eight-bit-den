@@ -26,6 +26,22 @@ import kotlinx.coroutines.withContext
 
 enum class LibraryFilter { ALL, FAVORITES }
 
+enum class LibraryView { GRID, LIST }
+
+enum class LibrarySort(val label: String) {
+    A_Z("A–Z"), RECENTLY_PLAYED("Recently played"), MOST_PLAYED("Most played"), RECENTLY_ADDED("Recently added");
+
+    fun sort(games: List<GameEntity>): List<GameEntity> {
+        val byTitle = compareBy<GameEntity, String>(String.CASE_INSENSITIVE_ORDER) { it.displayTitle }
+        return when (this) {
+            A_Z -> games.sortedWith(byTitle)
+            RECENTLY_PLAYED -> games.sortedWith(compareByDescending<GameEntity> { it.lastPlayedAt ?: Long.MIN_VALUE }.then(byTitle))
+            MOST_PLAYED -> games.sortedWith(compareByDescending<GameEntity> { it.playTimeSeconds }.then(byTitle))
+            RECENTLY_ADDED -> games.sortedWith(compareByDescending<GameEntity> { it.addedAt }.then(byTitle))
+        }
+    }
+}
+
 data class LibraryUiState(
     val loading: Boolean = true,
     val games: List<GameEntity> = emptyList(),
@@ -37,9 +53,11 @@ data class LibraryUiState(
     val query: String = "",
     val filter: LibraryFilter = LibraryFilter.ALL,
     val scan: ScanStatus = ScanStatus(),
+    val view: LibraryView = LibraryView.GRID,
+    val sort: LibrarySort = LibrarySort.A_Z,
 ) {
     val hasFolders get() = folders.isNotEmpty()
-    val showRecent get() = recent.isNotEmpty() && query.isBlank() && filter == LibraryFilter.ALL
+    val showRecent get() = recent.isNotEmpty() && query.isBlank() && filter == LibraryFilter.ALL && sort == LibrarySort.A_Z
 }
 
 /** Unidirectional data flow for the library: one immutable [state], intent functions below. */
@@ -81,23 +99,84 @@ class LibraryViewModel(private val app: DenApplication) : ViewModel() {
     private val _message = MutableStateFlow<String?>(null)
     val message: StateFlow<String?> = _message.asStateFlow()
 
-    private val searchAndFilter = combine(query, filter) { q, f -> q to f }
+    private val view = MutableStateFlow(runCatching { LibraryView.valueOf(app.globalSettings.libraryView) }.getOrDefault(LibraryView.GRID))
+    private val sort = MutableStateFlow(runCatching { LibrarySort.valueOf(app.globalSettings.librarySort) }.getOrDefault(LibrarySort.A_Z))
+
+    private data class Shaping(val query: String, val filter: LibraryFilter, val view: LibraryView, val sort: LibrarySort)
+    private val shaping = combine(query, filter, view, sort) { q, f, v, s -> Shaping(q, f, v, s) }
 
     val state: StateFlow<LibraryUiState> = combine(
-        library.games, library.recent, library.folders, library.scanStatus, searchAndFilter,
-    ) { games, recent, folders, scan, (q, f) ->
-        val needle = q.trim()
+        library.games, library.recent, library.folders, library.scanStatus, shaping,
+    ) { games, recent, folders, scan, sh ->
+        val needle = sh.query.trim()
         val shown = games
-            .filter { f == LibraryFilter.ALL || it.isFavorite }
+            .filter { sh.filter == LibraryFilter.ALL || it.isFavorite }
             .filter { needle.isEmpty() || SearchMatch.matches(needle, it.displayTitle, it.fileName, it.headerTitle) }
         LibraryUiState(
-            loading = false, games = shown, allGames = games, recent = recent, totalGames = games.size,
-            folders = folders, query = q, filter = f, scan = scan,
+            loading = false, games = sh.sort.sort(shown), allGames = games, recent = recent, totalGames = games.size,
+            folders = folders, query = sh.query, filter = sh.filter, scan = scan, view = sh.view, sort = sh.sort,
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), LibraryUiState())
 
     fun setQuery(text: String) { query.value = text }
     fun setFilter(f: LibraryFilter) { filter.value = f }
+
+    /** Grid / list toggle: remembered. */
+    fun setView(v: LibraryView) { view.value = v; app.globalSettings.libraryView = v.name }
+
+    fun setSort(s: LibrarySort) { sort.value = s; app.globalSettings.librarySort = s.name }
+
+    // ---- cover art ----
+
+    val coverStatus = app.covers.status
+    private val _coverDownload = MutableStateFlow(app.globalSettings.coverDownload)
+    val coverDownload: StateFlow<Boolean> = _coverDownload.asStateFlow()
+    private val _coverPromptOpen = MutableStateFlow(!app.globalSettings.coverPromptAnswered)
+    /** The one-time "Download cover art for your games?" question is waiting for an answer. */
+    val coverPromptOpen: StateFlow<Boolean> = _coverPromptOpen.asStateFlow()
+
+    fun answerCoverPrompt(yes: Boolean) {
+        app.globalSettings.coverDownload = yes
+        app.globalSettings.coverPromptAnswered = true
+        _coverDownload.value = yes
+        _coverPromptOpen.value = false
+        if (yes) app.covers.autoStart()
+    }
+
+    fun setCoverDownload(on: Boolean) {
+        app.globalSettings.coverDownload = on
+        app.globalSettings.coverPromptAnswered = true
+        _coverDownload.value = on
+        _coverPromptOpen.value = false
+        if (on) app.covers.autoStart() else app.covers.stop()
+    }
+
+    fun refreshCovers() {
+        if (!app.globalSettings.coverDownload) { _message.value = "Turn on \"Download cover art\" first"; return }
+        app.covers.refresh()
+    }
+
+    fun clearCoverCache() = viewModelScope.launch {
+        val n = app.covers.clearCache()
+        _message.value = "Cover cache cleared ($n downloaded cover${if (n == 1) "" else "s"} removed)"
+    }
+
+    fun setCustomCover(game: GameEntity, image: Uri) = viewModelScope.launch {
+        runCatching { app.covers.setCustom(game, image) }
+            .onSuccess { _message.value = "New cover for ${game.displayTitle}" }
+            .onFailure { _message.value = "Couldn't use that picture: ${it.message}" }
+    }
+
+    fun resetCover(game: GameEntity) = viewModelScope.launch {
+        app.covers.resetCustom(game)
+        _message.value = "Cover reset for ${game.displayTitle}"
+    }
+
+    init {
+        viewModelScope.launch {
+            app.covers.status.collect { s -> s.lastSummary?.let { _message.value = it; app.covers.clearSummary() } }
+        }
+    }
 
     fun addFolder(treeUri: Uri) = viewModelScope.launch {
         runCatching { library.addFolder(treeUri) }
@@ -202,7 +281,7 @@ class LibraryViewModel(private val app: DenApplication) : ViewModel() {
         else -> "${r.pushed} copied to the folder, ${r.pulled} newer one${if (r.pulled == 1) "" else "s"} taken from it"
     }
 
-    fun clearCover(game: GameEntity) = viewModelScope.launch { app.saveFiles.clearCover(game.id, game.coverPath) }
+    fun clearCover(game: GameEntity) = resetCover(game)
 
     fun consumeScanSummary() = library.clearScanSummary()
     fun dismissMessage() { _message.value = null }

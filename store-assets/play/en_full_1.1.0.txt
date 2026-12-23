@@ -1,0 +1,22 @@
+8-Bit Den is a fast, cozy NES emulator for Android that plays the classic 8-bit games you own. Point it at your games folder and your retro library fills up with box art and clean titles, then just play, with save states, rewind, cheats and controller support. Powered by the open-source FCEUmm engine (200+ cartridge boards), it runs smoothly on phones, tablets and Android gaming handhelds. Try it for 90 minutes before you buy.
+
+One purchase, everything included: no ads, no subscriptions, no in-app purchases, ever.
+
+• Your library, your way: cover tiles or a compact list, sorting (A–Z, recently played, most played, recently added) and instant search. Box art downloads automatically if you allow it, or use your own pictures.
+• Authentic picture: 13 colour palettes (NTSC composite, Sony CXA2025AS, Smooth, Wavebeam, classic RGB, monochrome and more) or your own .pal file. Overscan crop, 4:3 TV, 8:7 raw pixels or full screen, integer scaling, sharp bilinear, CRT scanlines, LCD grid, and a composite / S-Video / RGB cable filter.
+• Better than the original: remove the 8-sprite limit to stop flicker, overclock the CPU to cut slowdown, and switch NTSC / PAL / Dendy per game.
+• Rewind and fast-forward: hold to go back in time (your in-game saves are never rewound), 2x or 4x speed.
+• Save anywhere: unlimited save states with pictures, auto-save when you leave, and resume exactly where you left off.
+• Controls your way: responsive touch pad with diagonal assist, Turbo A / Turbo B buttons with adjustable speed, button styles and a drag-and-resize layout editor for portrait and landscape.
+• Controllers: Bluetooth and USB controllers (Xbox, PlayStation, 8BitDo, Backbone) work instantly, with remapping and up to four players.
+• Light gun: tap the screen to aim and fire in light-gun games.
+• Disk System and VS arcade games: one-tap Flip disk (add the BIOS file from your own Disk System once) and an Insert coin button.
+• Cheats and ROM hacks: Game Genie (6 and 8 letters), Pro Action Replay and raw codes, .cht import, and .ips / .bps / .ups patches applied without changing your files.
+• Your saves: export battery saves as .sav for PC emulators and flash carts, or keep them in a sync folder.
+• Your files: .nes (iNES and NES 2.0), .unf, .fds and .nsf, also inside .zip or .7z. Picked with Android's file picker: no storage permission needed.
+
+Optional cover art download; no ads, no tracking, no accounts. Only the game's name is sent, to fetch its picture, and you can turn it off in Settings.
+
+8-Bit Den doesn't include any games, BIOS files or box art. Only play games you own.
+8-Bit Den is free software under the GNU GPL v3. Source code: https://github.com/quillandcell-commits/eight-bit-den
+8-Bit Den is not affiliated with or endorsed by Nintendo.

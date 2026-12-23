@@ -6,6 +6,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -99,6 +100,13 @@ class LibraryActions(
     val onImportSrm: (GameEntity, Uri) -> Unit,
     val onBackupAllSaves: (Uri) -> Unit,
     val onClearCover: (GameEntity) -> Unit,
+    // Library views & cover art
+    val onView: (LibraryView) -> Unit,
+    val onSort: (LibrarySort) -> Unit,
+    val onSetCover: (GameEntity, Uri) -> Unit,
+    val onResetCover: (GameEntity) -> Unit,
+    val onRefreshCovers: () -> Unit,
+    val onCoverSettings: () -> Unit,
     // Pro (Phase 6)
     val isPro: Boolean,
     val sellsPro: Boolean,
@@ -126,6 +134,7 @@ fun LibraryScreen(
 ) {
     val context = LocalContext.current
     var menuOpen by remember { mutableStateOf(false) }
+    var sortOpen by remember { mutableStateOf(false) }
     var detailsId by rememberSaveable { mutableStateOf<Long?>(null) }
     val backupPicker = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/zip")) { uri ->
         uri?.let(actions.onBackupAllSaves)
@@ -152,12 +161,30 @@ fun LibraryScreen(
                     IconButton(onClick = actions.onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Home") }
                 },
                 actions = {
+                    if (state.view == LibraryView.GRID) {
+                        IconButton(onClick = { actions.onView(LibraryView.LIST) }) { Icon(ListViewIcon, contentDescription = "Show as a list") }
+                    } else {
+                        IconButton(onClick = { actions.onView(LibraryView.GRID) }) { Icon(GridViewIcon, contentDescription = "Show as cover tiles") }
+                    }
+                    Box {
+                        IconButton(onClick = { sortOpen = true }) { Icon(SortIcon, contentDescription = "Sort: ${state.sort.label}") }
+                        DropdownMenu(expanded = sortOpen, onDismissRequest = { sortOpen = false }) {
+                            LibrarySort.entries.forEach { s ->
+                                DropdownMenuItem(
+                                    text = { Text(if (s == state.sort) "✓  ${s.label}" else "     ${s.label}") },
+                                    onClick = { sortOpen = false; actions.onSort(s) },
+                                )
+                            }
+                        }
+                    }
                     IconButton(onClick = actions.onAddFolder) { Icon(Icons.Filled.Add, contentDescription = "Add a game folder") }
                     IconButton(onClick = { menuOpen = true }) { Icon(Icons.Filled.MoreVert, contentDescription = "More") }
                     DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
                         DropdownMenuItem(text = { Text("Game folders") }, onClick = { menuOpen = false; actions.onManageFolders() })
                         DropdownMenuItem(text = { Text("Open a single game file") }, onClick = { menuOpen = false; actions.onOpenSingleFile() })
                         DropdownMenuItem(text = { Text("Rescan folders") }, onClick = { menuOpen = false; actions.onRescan() })
+                        DropdownMenuItem(text = { Text("Refresh covers") }, onClick = { menuOpen = false; actions.onRefreshCovers() })
+                        DropdownMenuItem(text = { Text("Cover art settings") }, onClick = { menuOpen = false; actions.onCoverSettings() })
                         if (actions.canExportSaves) {
                             DropdownMenuItem(
                                 text = { Text("Back up all battery saves") },
@@ -201,7 +228,8 @@ fun LibraryScreen(
             modifier = Modifier.fillMaxSize().padding(padding),
         ) {
             LazyVerticalGrid(
-                columns = GridCells.Adaptive(minSize = 156.dp), // 2 columns on phones, more on tablets/foldables
+                // Tiles: 2 columns on phones, more on tablets/foldables. List: 1 column on phones.
+                columns = if (state.view == LibraryView.LIST) GridCells.Adaptive(minSize = 340.dp) else GridCells.Adaptive(minSize = 140.dp),
                 contentPadding = PaddingValues(16.dp),
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -259,7 +287,11 @@ fun LibraryScreen(
                             }
                         }
                         items(state.games, key = { it.id }) { game ->
-                            GameCard(game, onPlay = { actions.onPlay(game) }, onDetails = { detailsId = game.id })
+                            if (state.view == LibraryView.LIST) {
+                                GameListRow(game, onPlay = { actions.onPlay(game) }, onDetails = { detailsId = game.id })
+                            } else {
+                                GameCard(game, onPlay = { actions.onPlay(game) }, onDetails = { detailsId = game.id })
+                            }
                         }
                     }
                 }
@@ -366,10 +398,13 @@ private fun GameDetailsSheet(
         uri?.let { actions.onSetPatch(game, it) }
     }
     val patch = remember(game.id, actions.patchVersion) { actions.patchName(game) }
+    val coverPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        uri?.let { actions.onSetCover(game, it) }
+    }
     ModalBottomSheet(onDismissRequest = onDismiss) {
         Column(Modifier.padding(horizontal = 24.dp).padding(bottom = 32.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Row(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
-                GameCover(game, Modifier.size(width = 120.dp, height = 90.dp))
+                GameCover(game, Modifier.height(120.dp), showTitle = false)
                 Column(Modifier.weight(1f)) {
                     Text(game.displayTitle, style = MaterialTheme.typography.titleLarge)
                     game.headerTitle?.let { Text(it, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) }
@@ -385,8 +420,11 @@ private fun GameDetailsSheet(
             }
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 OutlinedButton(onClick = onToggleFavorite) { Text(if (game.isFavorite) "Remove favorite" else "Add to favorites") }
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                OutlinedButton(onClick = { coverPicker.launchSafely(arrayOf("image/*"), context) }) { Text("Set cover…") }
                 if (game.coverPath != null) {
-                    TextButton(onClick = { actions.onClearCover(game) }) { Text("Remove cover") }
+                    TextButton(onClick = { actions.onResetCover(game) }) { Text("Reset cover") }
                 }
             }
             if (game.sramSizeBytes > 0 && actions.canExportSaves) {
@@ -434,7 +472,7 @@ internal fun SyncDialog(folder: String?, onPick: () -> Unit, onSyncNow: () -> Un
                 if (folder == null) {
                     "Pick a folder that another app keeps in sync with your PC, handheld or cloud drive (for example " +
                         "Syncthing or FolderSync). Battery saves are copied there when you leave a game, and a newer copy " +
-                        "found there is used when you start one. ${Brand.NAME} itself never goes online."
+                        "found there is used when you start one. ${Brand.NAME} itself never uploads anything."
                 } else {
                     "Battery saves are copied to \"$folder\" when you leave a game, and a newer copy found there is used " +
                         "when you start one. A save that gets replaced is kept as .srm.bak."

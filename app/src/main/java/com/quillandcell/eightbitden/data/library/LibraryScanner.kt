@@ -73,6 +73,7 @@ class LibraryScanner(
     companion object {
         const val MAX_DEPTH = 8
         const val MAX_FILES = 20_000
+        val IMAGE_EXTENSIONS = setOf("png", "jpg", "jpeg", "webp")
 
         /**
          * "Super Mario Bros. 3 (USA) (Rev 1) [!].nes" -> "Super Mario Bros. 3";
@@ -109,8 +110,13 @@ class LibraryScanner(
 
         files.forEachIndexed { index, file ->
             onProgress(index + 1)
+            val local = localCoverFor(file, walked)
             val old = byUri[file.uri]
-            if (old != null && old.fileSize == file.size && old.fileLastModified == file.lastModified) return@forEachIndexed
+            if (old != null && old.fileSize == file.size && old.fileLastModified == file.lastModified) {
+                // Unchanged game: only pick up a cover image that was added, renamed or removed.
+                if (old.localCoverUri != local) store.upsert(old.copy(localCoverUri = local))
+                return@forEachIndexed
+            }
             val ident: Identified = try {
                 val payload = tree.open(file.uri).use { RomReader.read(it, file.name) }
                 val header = payload?.header
@@ -127,24 +133,24 @@ class LibraryScanner(
 
             when {
                 old != null -> {
-                    store.upsert(ident.refresh(old, file))
+                    store.upsert(ident.refresh(old, file).copy(localCoverUri = local))
                     updated++
                 }
                 else -> {
                     val movedFrom = orphans.firstOrNull { it.crc32 == ident.crc32 }
                     if (movedFrom != null) {
                         orphans.remove(movedFrom)
-                        store.upsert(ident.refresh(movedFrom, file).copy(documentUri = file.uri))
+                        store.upsert(ident.refresh(movedFrom, file).copy(documentUri = file.uri, localCoverUri = local))
                         moved++
                     } else {
                         val single = store.singleFileGameWithCrc(ident.crc32)
                         if (single != null) {
                             // Opened on its own earlier: move it into this folder, keeping its
                             // favorite, play time and save, instead of listing it twice.
-                            store.upsert(ident.refresh(single, file).copy(folderId = folderId, documentUri = file.uri))
+                            store.upsert(ident.refresh(single, file).copy(folderId = folderId, documentUri = file.uri, localCoverUri = local))
                             adopted++
                         } else {
-                            store.upsert(ident.create(folderId, file))
+                            store.upsert(ident.create(folderId, file).copy(localCoverUri = local))
                             added++
                         }
                     }
@@ -203,13 +209,34 @@ class LibraryScanner(
         val childrenOf: Map<String, List<DocEntry>>,
         /** folder uri -> its path from the picked folder ("NES/RPGs") */
         val pathOf: Map<String, String>,
+        /** folder uri -> its "covers" subfolder, if it has one */
+        val coversDirOf: Map<String, String> = emptyMap(),
+        val rootUri: String = "",
     )
+
+    /**
+     * A cover image the player keeps with their games: same name as the game file, with a
+     * .png / .jpg / .webp extension, next to it, in a "covers" folder beside it, or in a
+     * "covers" folder at the top of the picked folder.
+     */
+    private fun localCoverFor(file: DocEntry, walked: WalkResult): String? {
+        val stem = file.name.substringBeforeLast('.').lowercase()
+        val dir = walked.parentOf[file.uri] ?: return null
+        val places = listOfNotNull(dir, walked.coversDirOf[dir], walked.coversDirOf[walked.rootUri]).distinct()
+        for (place in places) {
+            walked.childrenOf[place]?.firstOrNull { c ->
+                c.name.substringAfterLast('.', "").lowercase() in IMAGE_EXTENSIONS && c.name.substringBeforeLast('.').lowercase() == stem
+            }?.let { return it.uri }
+        }
+        return null
+    }
 
     private fun walk(tree: DocumentTree, otherConsoles: MutableMap<String, Int>): WalkResult {
         val files = mutableListOf<DocEntry>()
         val parentOf = HashMap<String, String>()
         val childrenOf = HashMap<String, List<DocEntry>>()
         val pathOf = HashMap<String, String>()
+        val coversDirOf = HashMap<String, String>()
         var complete = true
         // (folder uri, depth, path)
         val stack = ArrayDeque<Triple<String, Int, String>>()
@@ -219,6 +246,7 @@ class LibraryScanner(
             for (child in children) {
                 if (child.name.startsWith(".")) continue
                 if (child.isDirectory) {
+                    if (child.name.equals("covers", ignoreCase = true)) coversDirOf[dir] = child.uri
                     if (depth < MAX_DEPTH) stack.addLast(Triple(child.uri, depth + 1, if (path.isEmpty()) child.name else "$path/${child.name}"))
                 } else if (RomFormats.isSupported(child.name)) {
                     files += child
@@ -240,7 +268,7 @@ class LibraryScanner(
             take(dir, depth, path, children)
         }
         if (files.size >= MAX_FILES) complete = false
-        return WalkResult(files.take(MAX_FILES), complete, parentOf, childrenOf, pathOf)
+        return WalkResult(files.take(MAX_FILES), complete, parentOf, childrenOf, pathOf, coversDirOf, tree.rootUri)
     }
 
     private fun newGame(folderId: Long?, file: DocEntry, payload: RomPayload): GameEntity {

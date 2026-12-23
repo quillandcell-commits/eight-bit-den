@@ -9,25 +9,49 @@
   h1 { font-size: 1.8rem; margin-bottom: 0.2rem; }
   .muted { color: #6e6e73; font-size: 0.9rem; }
   h2 { font-size: 1.15rem; margin-top: 2rem; }
+  code { background: #f2f2f5; padding: 0 4px; border-radius: 4px; }
 </style>
 </head>
 <body>
 <h1>8-Bit Den — Privacy Policy</h1>
-<p class="muted">Quill and Cell LLC · Effective December 10, 2026</p>
+<p class="muted">Quill and Cell LLC · Effective December 22, 2026 (version 1.1.0)</p>
 
-<p><strong>8-Bit Den collects no personal data. Nothing.</strong></p>
+<p><strong>8-Bit Den collects no personal data.</strong> The only time it uses the internet is to download
+cover art for your games, if you allow it, and that sends nothing about you.</p>
 
 <h2>What the app does not do</h2>
 <ul>
   <li>No accounts, sign-ins, ads, analytics, crash reporting or tracking of any kind.</li>
-  <li>The app requests no Android permissions and has no internet access. It cannot send anything anywhere.</li>
-  <li>We never see your games, saves, settings or which games you play.</li>
+  <li>We never see your games, saves, settings or which games you play. The app never uploads your files.</li>
+  <li>We run no servers for the app and receive nothing from it.</li>
 </ul>
+
+<h2>Cover art downloads</h2>
+<p>Since version 1.1.0, 8-Bit Den can show box art for the games in your library. When you first open the app
+it asks: “Download cover art for your games?” If you say yes:</p>
+<ul>
+  <li><strong>What is sent:</strong> for each game without a picture, the app asks for one image file. The game's
+    name (for example <code>Lawn Mower (World) (v1.12)</code>) is part of the image's web address. The name is
+    worked out on your phone, from a list built into the app.</li>
+  <li><strong>Where it goes:</strong> to GitHub's servers (<code>raw.githubusercontent.com</code>), which host the
+    open <a href="https://github.com/libretro-thumbnails">libretro-thumbnails</a> collection. The request uses a secure
+    HTTPS connection.</li>
+  <li><strong>What is not sent:</strong> no account, advertising ID, device ID, game files, play history, location or other
+    personal information. The app replaces Android's usual browser label, which names your phone model, with a
+    plain “8-Bit-Den-covers”. Like any website, GitHub's servers see the network (IP) address the request comes
+    from; GitHub handles that under the <a href="https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement">GitHub Privacy Statement</a>. We never receive it.</li>
+  <li><strong>Once only:</strong> each picture is saved on your device and is not downloaded again. After that your
+    library works fully offline. Automatic downloads wait for Wi-Fi; “Refresh covers” downloads right away.</li>
+  <li><strong>You're in control:</strong> turn it off at any time in Settings → Cover art → “Download cover art”.
+    “Clear cover cache” deletes every downloaded picture. You can also use your own pictures instead
+    (long-press a game → Set cover…) or keep images next to your game files; those never leave your device.</li>
+</ul>
+<p>Nothing else in the app uses the internet.</p>
 
 <h2>Your files</h2>
 <p>You choose game folders with Android's own file picker, which gives the app access only to what you pick.
 Your library list, battery saves, save states, cover pictures and settings are stored only on your device.
-If Android's own device backup is turned on, Android may include the app's data in your Google backup;
+If Android's own device backup is turned on, Android may include your saves and settings in your Google backup;
 that is handled by Google under your Google account settings, not by us.</p>
 
 <h2>Purchases</h2>

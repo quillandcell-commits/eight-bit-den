@@ -26,6 +26,10 @@ import com.quillandcell.eightbitden.ui.library.FoldersScreen
 import com.quillandcell.eightbitden.ui.library.LibraryActions
 import com.quillandcell.eightbitden.ui.library.LibraryScreen
 import com.quillandcell.eightbitden.ui.library.LibraryViewModel
+import com.quillandcell.eightbitden.ui.library.CoverPromptDialog
+import com.quillandcell.eightbitden.ui.library.CoverSettingsDialog
+import com.quillandcell.eightbitden.ui.library.LocalCovers
+import androidx.compose.runtime.CompositionLocalProvider
 import com.quillandcell.eightbitden.ui.licenses.LicensesScreen
 import com.quillandcell.eightbitden.ui.pro.ProUpgradeSheet
 
@@ -38,6 +42,11 @@ private enum class Screen { HOME, LIBRARY, FOLDERS, LICENSES }
  */
 @Composable
 fun DenApp(app: DenApplication) {
+    CompositionLocalProvider(LocalCovers provides app.covers) { DenAppContent(app) }
+}
+
+@Composable
+private fun DenAppContent(app: DenApplication) {
     val denVm: DenViewModel = viewModel { DenViewModel(app) }
     val libraryVm: LibraryViewModel = viewModel { LibraryViewModel(app) }
     val emuState by denVm.emulatorState.collectAsStateWithLifecycle()
@@ -51,6 +60,10 @@ fun DenApp(app: DenApplication) {
     val syncFolder by libraryVm.syncFolder.collectAsStateWithLifecycle()
     val fdsBios by denVm.fdsBios.collectAsStateWithLifecycle()
     val familyFinds by libraryVm.familyFinds.collectAsStateWithLifecycle()
+    val coverStatus by libraryVm.coverStatus.collectAsStateWithLifecycle()
+    val coverDownload by libraryVm.coverDownload.collectAsStateWithLifecycle()
+    val coverPromptOpen by libraryVm.coverPromptOpen.collectAsStateWithLifecycle()
+    var coverSettingsOpen by rememberSaveable { mutableStateOf(false) }
     val familyApps = remember { DenFamily.siblingsOf(ThisDen.PACKAGE, showUnlisted = BuildConfig.DEBUG) }
     var screen by rememberSaveable { mutableStateOf(Screen.HOME) }
     var cameFrom by rememberSaveable { mutableStateOf(Screen.HOME) }
@@ -101,6 +114,7 @@ fun DenApp(app: DenApplication) {
             snackbar = snackbar,
             actions = HomeActions(
                 onOpenLibrary = { open(Screen.LIBRARY) },
+                onCoverArt = { coverSettingsOpen = true },
                 onAddGames = { folderPicker.launchSafely(null, context, "the folder picker") },
                 onOpenSingleFile = { filePicker.launchSafely(arrayOf("*/*"), context) },
                 onManageFolders = { open(Screen.FOLDERS) },
@@ -154,6 +168,12 @@ fun DenApp(app: DenApplication) {
                     onImportSrm = { game, uri -> libraryVm.importSrm(game, uri) },
                     onBackupAllSaves = { libraryVm.backupAllSaves(it) },
                     onClearCover = { libraryVm.clearCover(it) },
+                    onView = libraryVm::setView,
+                    onSort = libraryVm::setSort,
+                    onSetCover = { game, uri -> libraryVm.setCustomCover(game, uri) },
+                    onResetCover = { libraryVm.resetCover(it) },
+                    onRefreshCovers = libraryVm::refreshCovers,
+                    onCoverSettings = { coverSettingsOpen = true },
                     isPro = isPro,
                     sellsPro = denVm.sellsPro,
                     onGoPro = denVm::openPro,
@@ -175,6 +195,19 @@ fun DenApp(app: DenApplication) {
     val welcomeOpen by denVm.welcomeOpen.collectAsStateWithLifecycle()
     if (welcomeOpen && !inGame) {
         WelcomeCards(onDone = denVm::closeWelcome)
+    } else if (coverPromptOpen && !inGame) {
+        // One-time question, after the welcome cards. Nothing is downloaded before it's answered.
+        CoverPromptDialog(onAnswer = libraryVm::answerCoverPrompt)
+    }
+    if (coverSettingsOpen && !inGame) {
+        CoverSettingsDialog(
+            enabled = coverDownload,
+            status = coverStatus,
+            onEnabled = libraryVm::setCoverDownload,
+            onRefresh = libraryVm::refreshCovers,
+            onClearCache = { libraryVm.clearCoverCache() },
+            onDismiss = { coverSettingsOpen = false },
+        )
     }
 
     // Drawn last so it sits above the library or the game (which stays paused while it's open).

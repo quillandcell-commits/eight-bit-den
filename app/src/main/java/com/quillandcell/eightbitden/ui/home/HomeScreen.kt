@@ -92,6 +92,8 @@ import java.time.LocalTime
 /** What the home screen can ask the app to do. */
 class HomeActions(
     val onOpenLibrary: () -> Unit,
+    /** Settings → Cover art (download switch, refresh, clear cache). */
+    val onCoverArt: () -> Unit,
     val onAddGames: () -> Unit,
     val onOpenSingleFile: () -> Unit,
     val onManageFolders: () -> Unit,
@@ -207,6 +209,7 @@ fun HomeScreen(state: LibraryUiState, actions: HomeActions, snackbar: SnackbarHo
                                 DropdownMenuItem(text = { Text("Rescan folders") }, onClick = { settingsOpen = false; actions.onRescan() })
                                 DropdownMenuItem(text = { Text("Open a single game file") }, onClick = { settingsOpen = false; actions.onOpenSingleFile() })
                                 DropdownMenuItem(text = { Text("Disk System BIOS") }, onClick = { settingsOpen = false; biosDialog = true })
+                                DropdownMenuItem(text = { Text("Cover art") }, onClick = { settingsOpen = false; actions.onCoverArt() })
                                 if (actions.canExportSaves) {
                                     DropdownMenuItem(
                                         text = { Text("Back up all battery saves") },

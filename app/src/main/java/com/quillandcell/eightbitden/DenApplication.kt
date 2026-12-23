@@ -3,6 +3,7 @@ package com.quillandcell.eightbitden
 import android.app.Application
 import com.quillandcell.eightbitden.billing.ProStore
 import com.quillandcell.eightbitden.billing.ProStoreFactory
+import com.quillandcell.eightbitden.covers.Covers
 import com.quillandcell.eightbitden.data.db.DenDatabase
 import com.quillandcell.eightbitden.data.library.LibraryRepository
 import com.quillandcell.eightbitden.emu.EmulatorSession
@@ -20,7 +21,9 @@ import com.quillandcell.eightbitden.settings.SettingsRepository
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 
 /** Tiny manual dependency container: no DI framework needed at this size. */
@@ -41,6 +44,8 @@ class DenApplication : Application() {
     /** Free vs Pro. The paid edition is always Pro; the freemium one asks Google Play. */
     val entitlements: Entitlements by lazy { Entitlements(this, BuildConfig.PAID_UPFRONT, allowDebugOverride = BuildConfig.DEBUG) }
     val proStore: ProStore by lazy { ProStoreFactory.create(this, entitlements) }
+    /** Cover art: the player's pictures, local images, downloaded box art (the app's only network use). */
+    val covers: Covers by lazy { Covers(this, database.games(), globalSettings, appScope) }
     val controllers: ControllerManager by lazy { ControllerManager(this, globalSettings) }
     val saveStates: SaveStateStore by lazy { SaveStateStore(this) }
     val saveFiles: SaveFiles by lazy { SaveFiles(this, database.games()) }
@@ -62,5 +67,9 @@ class DenApplication : Application() {
         // Restore a Pro purchase (or notice a refund) and follow changes in a running game.
         proStore.start()
         appScope.launch { entitlements.isPro.drop(1).collect { session.onEntitlementsChanged() } }
+        // New games found: fetch their covers in the background (if the player said yes, on Wi-Fi).
+        appScope.launch {
+            library.scanStatus.map { it.running }.distinctUntilChanged().collect { running -> if (!running) covers.autoStart() }
+        }
     }
 }

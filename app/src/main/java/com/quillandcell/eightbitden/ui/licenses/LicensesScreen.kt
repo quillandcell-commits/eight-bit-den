@@ -46,6 +46,7 @@ private val DOCS = listOf(
     LicenseDoc("GNU General Public License v2 (full text: FCEUmm's license)", "licenses/GPLv2.txt"),
     LicenseDoc("GNU General Public License v3 (full text: this app's license)", "licenses/GPLv3.txt"),
     LicenseDoc("Apache License 2.0 (full text)", "licenses/Apache-2.0.txt"),
+    LicenseDoc("CC BY-SA 4.0 (full text: cover-art name list)", "licenses/CC-BY-SA-4.0.txt"),
 )
 
 /**

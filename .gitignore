@@ -63,3 +63,9 @@ store-assets/shoot/backup/
 store-assets/shoot/go.txt
 tools/build-signed-aab.log
 tools/gradle-output.txt
+
+# Local test content (homebrew/test files, never published)
+store-assets/shoot/format_tests/
+store-assets/shoot/my_cover.png
+store-assets/shoot/demo_games/*.png
+build.request

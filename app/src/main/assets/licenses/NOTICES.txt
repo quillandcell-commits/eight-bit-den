@@ -110,3 +110,18 @@ XZ for Java (LZMA / LZMA2 decoding for .7z archives)
 "Nintendo", "NES", "Nintendo Entertainment System", "Famicom" and "Family Computer Disk System"
 are trademarks of Nintendo. 8-Bit Den is not affiliated with or endorsed by Nintendo. No Nintendo
 software, BIOS (disksys.rom), firmware or artwork is included in this app.
+
+
+------------------------------------------------------------------------------------------
+Cover-art name list (assets/covers/cover_index.tsv.gz)
+------------------------------------------------------------------------------------------
+Game names and checksums derived from the No-Intro lists in libretro-database
+(https://github.com/libretro/libretro-database), "Nintendo - Nintendo Entertainment System.dat"
+and "Nintendo - Family Computer Disk System.dat" (version 2026.11.14), by the libretro team and
+the No-Intro project. Licensed under Creative Commons Attribution-ShareAlike 4.0 International
+(full text: CC-BY-SA-4.0.txt). Changes: reduced to system, CRC32 and name columns. The derived
+list is shared under the same license.
+
+Box art is not bundled with the app. When "Download cover art" is on, pictures are fetched from
+the libretro-thumbnails collection (https://github.com/libretro-thumbnails) to the player's
+device only.

@@ -61,6 +61,10 @@ interface GameDao {
     @Query("SELECT * FROM games WHERE id = :id")
     suspend fun get(id: Long): GameEntity?
 
+    /** Every game, once (the cover downloader's to-do list). */
+    @Query("SELECT * FROM games")
+    suspend fun allOnce(): List<GameEntity>
+
     @Query("SELECT * FROM games WHERE document_uri = :uri")
     suspend fun findByUri(uri: String): GameEntity?
 
