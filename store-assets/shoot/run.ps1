@@ -47,6 +47,7 @@ foreach ($line in Get-Content (Join-Path $here 'steps.txt')) {
       }
     }
     'win'    { cmd /c $rest 2>&1 | ForEach-Object { L $_ } }
+    'launch' { Start-Process -FilePath (Join-Path $proj $rest.Trim()) -WindowStyle Minimized; L 'launched' }
     'start'  { Start-Process -FilePath 'cmd.exe' -ArgumentList "/c $rest" -WindowStyle Minimized; L 'started' }
     'serial' { $env:ANDROID_SERIAL = $rest; L "serial = $rest" }
     'need' {

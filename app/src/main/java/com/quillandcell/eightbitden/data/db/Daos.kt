@@ -140,4 +140,7 @@ interface GameSettingsDao {
 
     @Query("DELETE FROM game_settings WHERE game_id = :gameId")
     suspend fun delete(gameId: Long)
+
+    @Query("SELECT game_id FROM game_settings")
+    suspend fun allIds(): List<Long>
 }

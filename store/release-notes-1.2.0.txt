@@ -1,0 +1,91 @@
+<en-US>
+New: per-game settings.
+• Give any game its own screen filter, aspect ratio, palette, picture size, touch style, fast-forward speed, auto-resume and more
+• Open them from the game's menu (Game settings) or long-press a game in the library → Game settings…
+• Everything else keeps following your all-games settings, and "Use all-games settings" resets a game in one tap
+• A new touch layout can be saved for one game only or for all games
+</en-US>
+<es-419>
+Novedad: ajustes por juego.
+• Dale a cada juego su propio filtro de pantalla, relación de aspecto, paleta, tamaño de imagen, estilo táctil, velocidad de avance rápido, reanudación automática y más
+• Ábrelos desde el menú del juego ("Game settings") o mantén pulsado un juego en la biblioteca
+• Lo demás sigue tus ajustes generales, y "Use all-games settings" restablece un juego con un toque
+• Un nuevo diseño táctil puede guardarse solo para un juego o para todos
+</es-419>
+<es-US>
+Novedad: ajustes por juego.
+• Dale a cada juego su propio filtro de pantalla, relación de aspecto, paleta, tamaño de imagen, estilo táctil, velocidad de avance rápido, reanudación automática y más
+• Ábrelos desde el menú del juego ("Game settings") o mantén pulsado un juego en la biblioteca
+• Lo demás sigue tus ajustes generales, y "Use all-games settings" restablece un juego con un toque
+• Un nuevo diseño táctil puede guardarse solo para un juego o para todos
+</es-US>
+<es-ES>
+Novedad: ajustes por juego.
+• Da a cada juego su propio filtro de pantalla, relación de aspecto, paleta, tamaño de imagen, estilo táctil, velocidad de avance rápido, reanudación automática y más
+• Ábrelos desde el menú del juego ("Game settings") o mantén pulsado un juego en la biblioteca
+• Lo demás sigue tus ajustes generales, y "Use all-games settings" restablece un juego con un toque
+• Un nuevo diseño táctil puede guardarse solo para un juego o para todos
+</es-ES>
+<pt-BR>
+Novidade: configurações por jogo.
+• Dê a cada jogo seu próprio filtro de tela, proporção, paleta, tamanho da imagem, estilo dos controles, velocidade de avanço rápido, retomada automática e mais
+• Abra pelo menu do jogo ("Game settings") ou toque e segure um jogo na biblioteca
+• O resto segue suas configurações gerais, e "Use all-games settings" restaura um jogo com um toque
+• Um novo layout de toque pode ser salvo só para um jogo ou para todos
+</pt-BR>
+<fr-FR>
+Nouveau : réglages par jeu.
+• Donnez à chaque jeu son propre filtre d'écran, format d'image, palette, taille d'image, style tactile, vitesse d'avance rapide, reprise auto et plus
+• Ouvrez-les depuis le menu du jeu (« Game settings ») ou par appui long sur un jeu dans la bibliothèque
+• Le reste suit vos réglages communs, et « Use all-games settings » réinitialise un jeu d'un geste
+• Une nouvelle disposition tactile peut s'appliquer à un seul jeu ou à tous
+</fr-FR>
+<de-DE>
+Neu: Einstellungen pro Spiel.
+• Gib jedem Spiel eigenen Bildfilter, Seitenverhältnis, Palette, Bildgröße, Touch-Stil, Vorspultempo, Auto-Fortsetzen und mehr
+• Öffnen über das Spielmenü („Game settings") oder lange auf ein Spiel in der Bibliothek tippen
+• Alles andere folgt deinen Einstellungen für alle Spiele; „Use all-games settings" setzt ein Spiel mit einem Tipp zurück
+• Ein neues Touch-Layout gilt wahlweise nur für ein Spiel oder für alle
+</de-DE>
+<it-IT>
+Novità: impostazioni per gioco.
+• Dai a ogni gioco il suo filtro schermo, proporzioni, tavolozza, dimensione immagine, stile dei comandi touch, velocità di avanzamento rapido, ripresa automatica e altro
+• Aprile dal menu del gioco ("Game settings") o tieni premuto un gioco nella libreria
+• Il resto segue le impostazioni generali e "Use all-games settings" ripristina un gioco con un tocco
+• Un nuovo layout touch può valere per un solo gioco o per tutti
+</it-IT>
+<ja-JP>
+新機能：ゲームごとの設定
+• 画面フィルター、アスペクト比、パレット、画面サイズ、タッチボタンのスタイル、早送り速度、自動レジュームなどをゲームごとに設定できます
+• ゲーム内メニューの「Game settings」、またはライブラリでゲームを長押しして開けます
+• それ以外は全ゲーム共通の設定に従い、「Use all-games settings」でワンタップで元に戻せます
+• 新しいタッチレイアウトは、そのゲームだけか全ゲームかを選んで保存できます
+</ja-JP>
+<ko-KR>
+새 기능: 게임별 설정
+• 화면 필터, 화면 비율, 팔레트, 화면 크기, 터치 버튼 스타일, 빨리 감기 속도, 자동 이어하기 등을 게임마다 따로 지정하세요
+• 게임 메뉴의 "Game settings" 또는 라이브러리에서 게임을 길게 눌러 열 수 있습니다
+• 나머지는 전체 게임 설정을 따르며, "Use all-games settings"로 한 번에 되돌릴 수 있습니다
+• 새 터치 레이아웃은 이 게임에만 또는 모든 게임에 저장할 수 있습니다
+</ko-KR>
+<id>
+Baru: pengaturan per game.
+• Atur filter layar, rasio aspek, palet, ukuran gambar, gaya tombol sentuh, kecepatan percepat, lanjut otomatis, dan lainnya untuk tiap game
+• Buka dari menu game ("Game settings") atau tekan lama game di pustaka
+• Sisanya mengikuti pengaturan semua game, dan "Use all-games settings" mengembalikan game dengan satu ketukan
+• Tata letak sentuh baru bisa disimpan untuk satu game saja atau semua game
+</id>
+<tr-TR>
+Yeni: oyuna özel ayarlar.
+• Her oyuna kendi ekran filtresini, en-boy oranını, paletini, görüntü boyutunu, dokunmatik stilini, hızlı ileri sarma hızını, otomatik devam ayarını ve fazlasını verin
+• Oyun menüsünden ("Game settings") ya da kütüphanede oyuna uzun basarak açın
+• Geri kalanı tüm oyunlar ayarlarını izler; "Use all-games settings" bir oyunu tek dokunuşla sıfırlar
+• Yeni dokunmatik düzen yalnızca bir oyun ya da tüm oyunlar için kaydedilebilir
+</tr-TR>
+<pl-PL>
+Nowość: ustawienia dla każdej gry.
+• Nadaj każdej grze własny filtr ekranu, proporcje, paletę, rozmiar obrazu, styl przycisków dotykowych, szybkość przewijania, auto-wznawianie i więcej
+• Otwórz je z menu gry („Game settings") lub przytrzymaj grę w bibliotece
+• Reszta korzysta z ustawień wszystkich gier, a „Use all-games settings" przywraca grę jednym dotknięciem
+• Nowy układ dotykowy można zapisać tylko dla jednej gry lub dla wszystkich
+</pl-PL>

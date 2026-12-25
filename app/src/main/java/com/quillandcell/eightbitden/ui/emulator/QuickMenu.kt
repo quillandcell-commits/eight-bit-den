@@ -59,6 +59,8 @@ class QuickMenuActions(
     val onUseFrameAsCover: () -> Unit,
     /** A locked Pro feature was tapped: show what Pro includes. */
     val onUpgrade: () -> Unit,
+    /** Opens the Game settings sheet (settings just for this game). */
+    val onGameSettings: () -> Unit,
 )
 
 /**
@@ -107,8 +109,31 @@ fun QuickMenu(
                         FilledTonalButton(onClick = { vm.fdsAction(FdsAction.EJECT) }) { Text("Eject") }
                     }
                 }
+                if (drive.sides > 2) {
+                    Text("Put in a side", style = MaterialTheme.typography.bodyLarge)
+                    Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        drive.allSides.forEach { side ->
+                            FilterChip(
+                                selected = !drive.empty && drive.selectedSide == side,
+                                onClick = { vm.fdsInsertSide(side); actions.onResume() },
+                                label = { Text(drive.labelOf(side)) },
+                            )
+                        }
+                    }
+                }
+                SettingSwitch(
+                    "Switch sides automatically",
+                    "When the game asks for another side (\"Set side B\"), the right one goes in by itself",
+                    p.fdsAutoSwitch,
+                ) { on -> vm.updatePrefs { it.copy(fdsAutoSwitch = on) } }
+                SettingSwitch(
+                    "Fast disk loading",
+                    "Skips most of the waiting while the disk loads. Turn off to hear the real loading times.",
+                    p.fdsFastLoad,
+                ) { on -> vm.updatePrefs { it.copy(fdsFastLoad = on) } }
                 Text(
-                    "When the game says \"Set side B\" (or similar), tap Flip disk. On a controller: L1.",
+                    "Tap the disk button at the top of the screen to flip between side A and side B; hold it to pick any side. " +
+                        "On a controller: L1. Your disk saves are kept separately: the game file itself is never changed.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -330,6 +355,24 @@ fun QuickMenu(
                 FilledTonalButton(onClick = actions.onEditLayout) { Text("Edit touch layout") }
                 FilledTonalButton(onClick = actions.onControllerSetup) { Text("Controller buttons") }
             }
+            if (state.gameId != null) {
+                val own = vm.gamePrefs.ownCount()
+                Row(
+                    Modifier.fillMaxWidth().clickable(onClick = actions.onGameSettings).padding(vertical = 6.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Column(Modifier.weight(1f)) {
+                        Text("Game settings", style = MaterialTheme.typography.bodyLarge)
+                        Text(
+                            if (own > 0) "$own setting${if (own == 1) "" else "s"} just for this game"
+                            else "Picture, speed and touch controls just for ${state.title}",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    Text("›", style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
             SettingSwitch(
                 "Touch controls with a controller",
                 if (controllers.isEmpty()) "No controller connected" else "Connected: ${controllers.joinToString { it.name }}",
@@ -433,13 +476,6 @@ fun QuickMenu(
                 "Cuts one frame of input lag. Uses about twice the battery and CPU.",
                 d.runAhead,
             ) { on -> vm.updateDisplay { it.copy(runAhead = on) } }
-            if (state.gameId != null) {
-                SettingSwitch(
-                    "Custom settings for this game",
-                    "Picture, emulation and touch layout above apply to ${state.title} only",
-                    state.settings.perGame,
-                ) { on -> vm.setPerGameSettings(on) }
-            }
         }
     }
 }

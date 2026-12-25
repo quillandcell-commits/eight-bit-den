@@ -9,10 +9,13 @@ GNU General Public License v2 or later (see libretro-fceumm/Copying).
   Patched (already applied to the copy here):
     patches/0001-den-fds-control.patch  adds retro_den_fds_status / retro_den_fds_command to
                                         src/fds.c so the app can show and drive the disk drive.
+    patches/0002-den-fds-auto-switch-fast-load.patch  adds automatic disk side switching (BIOS
+                                        $E445 disk-ID check, Mesen's approach), a "drive busy"
+                                        signal for fast disk loading, and direct side insert.
   Licences inside: FCEUmm (GPLv2+), nes_ntsc (LGPL 2.1+), md5.c (GPL), emu2413 (permissive),
   libretro-common (MIT). No non-commercial terms.
 
-  To update: copy a newer upstream over this folder (minus .git), re-apply patches/0001, run
+  To update: copy a newer upstream over this folder (minus .git), re-apply patches/0001 and 0002, run
   native-tests, update the commit here and in app/src/main/assets/licenses/NOTICES.txt.
 
 third_party/clownresampler

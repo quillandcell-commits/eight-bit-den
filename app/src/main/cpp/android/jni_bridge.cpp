@@ -198,6 +198,17 @@ DEN_JNI(void, nativeFdsAction)(JNIEnv*, jobject, jint action) {
     if (action >= 0 && action <= 3) host().requestFds(static_cast<den::LibretroHost::FdsAction>(action));
 }
 
+DEN_JNI(void, nativeFdsInsertSide)(JNIEnv*, jobject, jint side) {
+    if (side >= 0 && side < 16) host().requestFds(den::LibretroHost::FdsAction::InsertSide, side);
+}
+
+DEN_JNI(void, nativeSetFdsOptions)(JNIEnv*, jobject, jboolean fastLoad, jboolean autoSwitch) {
+    host().setFdsFastLoad(fastLoad);
+    host().setFdsAutoSwitch(autoSwitch);
+}
+
+DEN_JNI(jboolean, nativeFdsLoading)(JNIEnv*, jobject) { return host().fdsLoading() ? JNI_TRUE : JNI_FALSE; }
+
 DEN_JNI(jstring, nativePollMessage)(JNIEnv* env, jobject) {
     std::string msg;
     if (!host().pollMessage(msg)) return nullptr;

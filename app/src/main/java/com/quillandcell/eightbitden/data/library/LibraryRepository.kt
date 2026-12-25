@@ -48,6 +48,8 @@ class LibraryRepository(
     private val context: Context,
     private val db: DenDatabase,
     private val scope: CoroutineScope,
+    /** Games left the library: forget settings of any game id not in the set given. */
+    private val keepOnlyGames: (Set<Long>) -> Unit = {},
 ) {
     private val resolver = context.contentResolver
     private val scanner = LibraryScanner(RoomLibraryStore(db))
@@ -79,7 +81,7 @@ class LibraryRepository(
     suspend fun removeFolder(folder: RomFolderEntity) = withContext(Dispatchers.IO) {
         db.romFolders().delete(folder)
         runCatching { resolver.releasePersistableUriPermission(folder.treeUri.toUri(), Intent.FLAG_GRANT_READ_URI_PERMISSION) }
-        Unit
+        forgetRemovedGames()
     }
 
     /** Rescans every folder (app start, pull-to-refresh, after adding a folder). */
@@ -113,12 +115,18 @@ class LibraryRepository(
                     if (added > 0) add("$added new game${if (added == 1) "" else "s"}")
                     if (removed > 0) add("$removed removed")
                 }.joinToString(", ").ifEmpty { null }
+                if (removed > 0) withContext(Dispatchers.IO) { forgetRemovedGames() }
                 _scanStatus.value = ScanStatus(
                     running = false, unreachableFolders = unreachable, lastSummary = summary,
                     otherConsoles = if (unreachable.isEmpty()) otherConsoles else null,
                 )
             }
         }
+    }
+
+    /** A game that left the library takes its own settings with it. */
+    private suspend fun forgetRemovedGames() {
+        keepOnlyGames(db.games().allOnce().mapTo(HashSet()) { it.id })
     }
 
     fun clearScanSummary() = _scanStatus.update { it.copy(lastSummary = null) }

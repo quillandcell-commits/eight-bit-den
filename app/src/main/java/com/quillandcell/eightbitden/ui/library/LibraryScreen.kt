@@ -123,6 +123,8 @@ class LibraryActions(
     val onPickSyncFolder: (Uri) -> Unit,
     val onSyncNow: () -> Unit,
     val onStopSync: () -> Unit,
+    /** A game's settings: its own values first, then all games (for Game settings…). */
+    val gamePrefs: (GameEntity) -> com.quillandcell.eightbitden.settings.GlobalSettings,
 )
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -136,6 +138,7 @@ fun LibraryScreen(
     var menuOpen by remember { mutableStateOf(false) }
     var sortOpen by remember { mutableStateOf(false) }
     var detailsId by rememberSaveable { mutableStateOf<Long?>(null) }
+    var gameSettingsId by rememberSaveable { mutableStateOf<Long?>(null) }
     val backupPicker = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/zip")) { uri ->
         uri?.let(actions.onBackupAllSaves)
     }
@@ -299,11 +302,23 @@ fun LibraryScreen(
         }
     }
 
+    val settingsGame = gameSettingsId?.let { id -> state.games.firstOrNull { it.id == id } ?: state.recent.firstOrNull { it.id == id } }
+    if (settingsGame != null) {
+        com.quillandcell.eightbitden.ui.emulator.GameSettingsSheet(
+            title = settingsGame.displayTitle,
+            prefs = actions.gamePrefs(settingsGame),
+            canUseShaderPack = actions.isPro || !actions.sellsPro,
+            onChanged = {},
+            onClose = { detailsId = settingsGame.id; gameSettingsId = null }, // back to the game's sheet
+            onUpgrade = { gameSettingsId = null; actions.onGoPro() },
+        )
+    }
     val details = detailsId?.let { id -> state.games.firstOrNull { it.id == id } ?: state.recent.firstOrNull { it.id == id } }
     if (details != null) {
         GameDetailsSheet(
             game = details,
             actions = actions,
+            onGameSettings = { gameSettingsId = details.id; detailsId = null },
             onDismiss = { detailsId = null },
             onPlay = { detailsId = null; actions.onPlay(details) },
             onContinue = { detailsId = null; actions.onContinue(details) },
@@ -380,6 +395,7 @@ private fun UnreachableBanner(folders: List<String>, onManage: () -> Unit) {
 private fun GameDetailsSheet(
     game: GameEntity,
     actions: LibraryActions,
+    onGameSettings: () -> Unit,
     onDismiss: () -> Unit,
     onPlay: () -> Unit,
     onContinue: () -> Unit,
@@ -427,13 +443,30 @@ private fun GameDetailsSheet(
                     TextButton(onClick = { actions.onResetCover(game) }) { Text("Reset cover") }
                 }
             }
-            if (game.sramSizeBytes > 0 && actions.canExportSaves) {
-                Text("Battery save (.sav) — works with FCEUX, Mesen, NES.emu, RetroArch and flash carts", style = MaterialTheme.typography.labelLarge)
+            val ownSettings = remember(game.id) { actions.gamePrefs(game).ownCount() }
+            Column {
+                OutlinedButton(onClick = onGameSettings) { Text("Game settings…") }
+                if (ownSettings > 0) {
+                    Text(
+                        "$ownSettings setting${if (ownSettings == 1) "" else "s"} just for this game",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(start = 4.dp, top = 2.dp),
+                    )
+                }
+            }
+            val diskGame = game.chip == "DISK"
+            if ((game.sramSizeBytes > 0 || diskGame) && actions.canExportSaves) {
+                Text(
+                    if (diskGame) "Disk save — your progress on this disk, kept apart from the game file (works with RetroArch)"
+                    else "Battery save (.sav) — works with FCEUX, Mesen, NES.emu, RetroArch and flash carts",
+                    style = MaterialTheme.typography.labelLarge,
+                )
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     OutlinedButton(onClick = { exportPicker.launchSafely("${game.saveName}.sav", context) }, enabled = actions.hasBatterySave(game)) { Text("Export") }
                     OutlinedButton(onClick = { importPicker.launchSafely(arrayOf("*/*"), context) }) { Text("Import") }
                 }
-            } else if (game.sramSizeBytes > 0 && actions.sellsPro) {
+            } else if ((game.sramSizeBytes > 0 || diskGame) && actions.sellsPro) {
                 TextButton(onClick = actions.onGoPro) { Text("Export or import this battery save (.sav) — Pro") }
             }
             Text("Patch (fan translation or ROM hack)", style = MaterialTheme.typography.labelLarge)
@@ -454,7 +487,11 @@ private fun GameDetailsSheet(
             DetailRow("Region", game.regionLabel() ?: "Unknown")
             DetailRow("Enhancement chip", game.chipLabel() ?: "None")
             DetailRow("ROM size", "${game.romSizeBytes / 1024} KB")
-            DetailRow("Battery save", if (game.sramSizeBytes > 0) "${game.saveName}.srm (${game.sramSizeBytes / 1024} KB)" else "None (game uses passwords or no saves)")
+            if (diskGame) {
+                DetailRow("Disk saves", "${game.saveName}.srm (your .fds file is never changed)")
+            } else {
+                DetailRow("Battery save", if (game.sramSizeBytes > 0) "${game.saveName}.srm (${game.sramSizeBytes / 1024} KB)" else "None (game uses passwords or no saves)")
+            }
             DetailRow("Played", formatPlayTime(game.playTimeSeconds))
             game.lastPlayedAt?.let { DetailRow("Last played", DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT).format(Date(it))) }
             DetailRow("CRC32", "%08X".format(game.crc32 and 0xFFFFFFFFL))

@@ -18,6 +18,7 @@ import com.quillandcell.eightbitden.input.Multitap
 import com.quillandcell.eightbitden.settings.AppPreferences
 import com.quillandcell.eightbitden.settings.DisplaySettings
 import com.quillandcell.eightbitden.settings.Entitlements
+import com.quillandcell.eightbitden.settings.GlobalSettings
 import com.quillandcell.eightbitden.settings.GameSettings
 import com.quillandcell.eightbitden.settings.ProFeature
 import com.quillandcell.eightbitden.settings.SettingsRepository
@@ -193,7 +194,8 @@ class EmulatorSession(
             coreReady = true
         }
         val settings = settingsRepo.forGame(gameId)
-        val prefs = settingsRepo.global.app
+        gamePrefs = settingsRepo.scoped(gameId)
+        val prefs = gamePrefs.app
         // A newer copy of the battery save in the sync folder (from a PC, say) wins.
         if (saveName != null && saveSync?.pull(saveName) == true) _messages.tryEmit("Using the newer save from your sync folder")
         val ports = saveName?.let { settingsRepo.global.portDevices(it) } ?: PortDevices.DEFAULT
@@ -210,6 +212,7 @@ class EmulatorSession(
         }
         applyPorts(ports)
         applyAudioOptions(prefs)
+        NativeBridge.nativeSetFdsOptions(prefs.fdsFastLoad, prefs.fdsAutoSwitch)
         // Core options must be set before the game loads (overscan changes the picture size,
         // the custom palette file is read at load).
         writePaletteFile(settings.display.palette)
@@ -287,10 +290,19 @@ class EmulatorSession(
                 while (true) {
                     val msg = NativeBridge.nativePollMessage() ?: break
                     // Region switches are already shown by the menu; everything else is news.
-                    if (!msg.startsWith("System:")) _messages.tryEmit(msg)
+                    // A flip we asked for shows only "... Inserted", not the "... Ejected" before it.
+                    val ownSwap = msg.endsWith("Ejected") && System.currentTimeMillis() - lastFdsRequestAt < 3000
+                    if (!msg.startsWith("System:") && !ownSwap) _messages.tryEmit(msg)
                 }
-                val fds = FdsDrive.decode(NativeBridge.nativeFdsStatus())
+                val fds = FdsDrive.decode(NativeBridge.nativeFdsStatus())?.copy(loading = NativeBridge.nativeFdsLoading())
                 val fifty = NativeBridge.nativeFps() < 55.0
+                // Automatic side switching happened (no request of ours): say so once.
+                val before = (_state.value as? EmulatorState.Running)?.fds
+                if (fds != null && before != null && !fds.empty && !before.empty && fds.selectedSide != before.selectedSide &&
+                    System.currentTimeMillis() - lastFdsRequestAt > 3000
+                ) {
+                    _messages.tryEmit("${fds.sideLabel} is in (switched automatically)")
+                }
                 _state.update {
                     if (it is EmulatorState.Running && (it.fds != fds || it.fiftyHz != fifty)) it.copy(fds = fds, fiftyHz = fifty) else it
                 }
@@ -298,14 +310,25 @@ class EmulatorSession(
         }
     }
 
-    /** Disk games: eject, insert, or flip to the next side. */
+    @Volatile private var lastFdsRequestAt = 0L
+
+    /** Disk games: eject, insert, or flip to the other side. */
     suspend fun fdsAction(action: FdsAction) = withContext(nativeLane) {
         val r = running ?: return@withContext
         if (r.fds == null) {
             if (action == FdsAction.FLIP) _messages.tryEmit("This game isn't on a disk")
             return@withContext
         }
+        lastFdsRequestAt = System.currentTimeMillis()
         NativeBridge.nativeFdsAction(action.nativeValue)
+    }
+
+    /** Disk games: put [side] in the drive (0 = disk 1 side A). */
+    suspend fun fdsInsertSide(side: Int) = withContext(nativeLane) {
+        val drive = running?.fds ?: return@withContext
+        if (side !in 0 until drive.sides) return@withContext
+        lastFdsRequestAt = System.currentTimeMillis()
+        NativeBridge.nativeFdsInsertSide(side)
     }
 
     /** The Custom palette file changed: make the core read it again. */
@@ -344,6 +367,7 @@ class EmulatorSession(
         stopCounting()
         reportPlayTime()
         currentGameId = null
+        gamePrefs = settingsRepo.global
         currentSaveName = null
         clearInput()
     }
@@ -530,21 +554,37 @@ class EmulatorSession(
         _state.update { if (it is EmulatorState.Running) it.copy(settings = settings) else it }
     }
 
-    /** "Custom settings for this game": on = copy current values to the game; off = follow global. */
-    suspend fun setPerGameSettings(enabled: Boolean) = withContext(nativeLane) {
+    /**
+     * The running game's view of the settings: its own value for a setting when it has one,
+     * otherwise the all-games value. (All games when no game is running.)
+     */
+    @Volatile var gamePrefs = settingsRepo.global
+        private set
+
+    /** The Game settings sheet changed this game's own settings: re-read and apply everything. */
+    suspend fun reloadSettings() = withContext(nativeLane) {
         val r = running ?: return@withContext
-        val gameId = r.gameId ?: return@withContext
-        val settings = settingsRepo.setPerGame(gameId, enabled, r.settings)
+        val settings = settingsRepo.forGame(r.gameId)
+        val prefs = gamePrefs.app
         if (settings.display.palette != r.display.palette) writePaletteFile(settings.display.palette, reload = true)
         applyCoreOptions(settings.display)
         applyDisplay(settings.display)
+        applyPicture(prefs)
+        _state.update { if (it is EmulatorState.Running) it.copy(settings = settings, prefs = prefs) else it }
+    }
+
+    /** New touch layout from the editor: just for this game ([thisGameOnly]) or for all games. */
+    suspend fun saveLayouts(layouts: LayoutPair, thisGameOnly: Boolean) = withContext(nativeLane) {
+        val r = running ?: return@withContext
+        if (thisGameOnly && r.gameId != null) gamePrefs.setOwn(GlobalSettings.TOUCH_LAYOUT, layouts.encode()) else gamePrefs.layouts = layouts
+        val settings = r.settings.copy(layouts = layouts, perGame = gamePrefs.ownCount() > 0)
         _state.update { if (it is EmulatorState.Running) it.copy(settings = settings) else it }
     }
 
-    /** Global app preferences (rewind on/off, fast-forward speed, haptics ...). */
+    /** App preferences (rewind on/off, fast-forward speed, haptics ...); per-game ones go to the game's own value if it has one. */
     suspend fun updatePrefs(change: (AppPreferences) -> AppPreferences) = withContext(nativeLane) {
-        val prefs = change(settingsRepo.global.app)
-        settingsRepo.global.app = prefs
+        val prefs = change(gamePrefs.app)
+        gamePrefs.app = prefs
         if (gameLoaded) {
             NativeBridge.nativeSetRewindEnabled(prefs.rewindEnabled && entitlements.has(ProFeature.REWIND))
             NativeBridge.nativeSetTurbo(prefs.turboButtons)
@@ -553,6 +593,7 @@ class EmulatorSession(
         applyPicture(prefs)
         applyAudio(prefs)
         applyAudioOptions(prefs)
+        NativeBridge.nativeSetFdsOptions(prefs.fdsFastLoad, prefs.fdsAutoSwitch)
         _state.update { if (it is EmulatorState.Running) it.copy(prefs = prefs) else it }
     }
 
@@ -561,7 +602,7 @@ class EmulatorSession(
 
     fun setPictureOrientation(landscape: Boolean) {
         this.landscape = landscape
-        applyPicture(settingsRepo.global.app)
+        applyPicture(gamePrefs.app)
     }
 
     private fun applyPicture(prefs: AppPreferences) {

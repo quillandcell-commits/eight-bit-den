@@ -1,5 +1,6 @@
 package com.quillandcell.eightbitden.ui.emulator
 
+import com.quillandcell.eightbitden.settings.GlobalSettings
 import android.app.Activity
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
@@ -12,6 +13,11 @@ import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CircularProgressIndicator
@@ -66,6 +72,12 @@ fun EmulatorScreen(state: EmulatorState, vm: DenViewModel) {
     var controllerSetup by remember { mutableStateOf(false) }
     var saveStatesOpen by remember { mutableStateOf(false) }
     var cheatsOpen by remember { mutableStateOf(false) }
+    var sidePickerOpen by remember { mutableStateOf(false) }
+    var gameSettingsOpen by remember { mutableStateOf(false) }
+    // Layout editor opened from Game settings: saves just for this game without asking.
+    var layoutForGame by remember { mutableStateOf(false) }
+    // A new touch layout waiting for "This game only" / "All games".
+    var pendingLayout by remember { mutableStateOf<com.quillandcell.eightbitden.input.LayoutPair?>(null) }
     var isLandscape by remember { mutableStateOf(true) }
     val proOpen by vm.proSheetOpen.collectAsStateWithLifecycle()
     val aim = remember { TouchAim(vm) }
@@ -75,12 +87,16 @@ fun EmulatorScreen(state: EmulatorState, vm: DenViewModel) {
     ImmersiveMode()
 
     // The game pauses while any menu/editor is open.
-    val overlayOpen = menuOpen || editingLayout || controllerSetup || saveStatesOpen || cheatsOpen || proOpen
+    val overlayOpen = menuOpen || editingLayout || controllerSetup || saveStatesOpen || cheatsOpen || proOpen ||
+        gameSettingsOpen || pendingLayout != null || sidePickerOpen
     LaunchedEffect(overlayOpen) { vm.setMenuOpen(overlayOpen) }
     LaunchedEffect(Unit) { vm.quickMenuRequests.collect { menuOpen = true } }
     BackHandler {
         when {
             editingLayout -> editingLayout = false
+            pendingLayout != null -> pendingLayout = null
+            sidePickerOpen -> sidePickerOpen = false
+            gameSettingsOpen -> gameSettingsOpen = false
             controllerSetup -> controllerSetup = false
             saveStatesOpen -> saveStatesOpen = false
             cheatsOpen -> cheatsOpen = false
@@ -163,10 +179,17 @@ fun EmulatorScreen(state: EmulatorState, vm: DenViewModel) {
                     initial = layout,
                     landscape = landscape,
                     onSave = { edited ->
-                        vm.updateLayouts(running.settings.layouts.with(landscape, edited))
+                        val layouts = running.settings.layouts.with(landscape, edited)
+                        // Asks only when the game doesn't already have its own layout.
+                        when {
+                            running.gameId == null -> vm.saveLayouts(layouts, thisGameOnly = false)
+                            layoutForGame || vm.gamePrefs.hasOwn(GlobalSettings.TOUCH_LAYOUT) -> vm.saveLayouts(layouts, thisGameOnly = true)
+                            else -> pendingLayout = layouts
+                        }
                         editingLayout = false
+                        layoutForGame = false
                     },
-                    onCancel = { editingLayout = false },
+                    onCancel = { editingLayout = false; layoutForGame = false },
                     theme = TouchTheme.of(running.prefs.touchTheme),
                     turboRow = running.prefs.turboTouchButtons,
                 )
@@ -174,7 +197,10 @@ fun EmulatorScreen(state: EmulatorState, vm: DenViewModel) {
 
             // Drawn last so they sit above the touch layer and can be tapped.
             if (!editingLayout) {
-                QuickActionChips(running, vm, Modifier.align(Alignment.TopStart).windowInsetsPadding(cutout).padding(start = 12.dp, top = 12.dp))
+                QuickActionChips(
+                    running, vm, Modifier.align(Alignment.TopStart).windowInsetsPadding(cutout).padding(start = 12.dp, top = 12.dp),
+                    onChooseSide = { sidePickerOpen = true },
+                )
             }
             if (running.resumedFromAutoSave) {
                 ResumeNotice(vm, Modifier.align(Alignment.Center))
@@ -201,9 +227,34 @@ fun EmulatorScreen(state: EmulatorState, vm: DenViewModel) {
                 onCheats = { menuOpen = false; cheatsOpen = true },
                 onUseFrameAsCover = { vm.useCurrentFrameAsCover() },
                 onUpgrade = { menuOpen = false; vm.openPro() },
+                onGameSettings = { menuOpen = false; gameSettingsOpen = true },
             ),
             landscape = isLandscape,
         )
+    }
+    if (gameSettingsOpen && running != null) {
+        GameSettingsSheet(
+            title = running.title,
+            prefs = vm.gamePrefs,
+            canUseShaderPack = running.canUseShaderPack,
+            onChanged = { vm.reloadSettings() },
+            onClose = { gameSettingsOpen = false }, // closing resumes play
+            onUpgrade = { gameSettingsOpen = false; vm.openPro() },
+            onEditLayout = { gameSettingsOpen = false; layoutForGame = true; editingLayout = true },
+        )
+    }
+    pendingLayout?.let { layouts ->
+        if (running != null) {
+            LayoutScopeDialog(
+                gameTitle = running.title,
+                onPick = { thisGameOnly -> vm.saveLayouts(layouts, thisGameOnly); pendingLayout = null },
+                onDismiss = { pendingLayout = null },
+            )
+        }
+    }
+    val pickerDrive = running?.fds
+    if (sidePickerOpen && pickerDrive != null) {
+        DiskSidePicker(pickerDrive, onPick = { side -> vm.fdsInsertSide(side); sidePickerOpen = false }, onDismiss = { sidePickerOpen = false })
     }
     if (controllerSetup) {
         ControllerSetup(controllers, vm, onClose = { controllerSetup = false })
@@ -261,29 +312,41 @@ private fun StatusBadge(state: EmulatorState.Running, vm: DenViewModel, modifier
 
 /** "💾 Disk 1 side A · Flip" for disk games and "🪙 Insert coin" for VS arcade games. */
 @Composable
-private fun QuickActionChips(state: EmulatorState.Running, vm: DenViewModel, modifier: Modifier) {
+@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
+private fun QuickActionChips(state: EmulatorState.Running, vm: DenViewModel, modifier: Modifier, onChooseSide: () -> Unit) {
     val drive = state.fds
     val arcade = state.header?.kind == com.quillandcell.eightbitden.rom.NesHeader.Kind.ARCADE
     if (drive == null && !arcade) return
     androidx.compose.foundation.layout.Row(modifier, horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp)) {
         if (drive != null) {
-            Surface(
-                onClick = {
-                    vm.fdsAction(
-                        if (drive.empty) com.quillandcell.eightbitden.emu.FdsAction.INSERT
-                        else com.quillandcell.eightbitden.emu.FdsAction.FLIP,
-                    )
-                },
-                color = Color.Black.copy(alpha = 0.55f),
-                shape = RoundedCornerShape(50),
-            ) {
-                Text(
-                    if (drive.empty) "💾 ${drive.sideLabel} · Insert" else "💾 ${drive.sideLabel} · Flip",
-                    color = Color.White,
-                    style = MaterialTheme.typography.labelLarge,
-                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
-                )
+            // Tap: flip A <-> B (or insert when the drive is empty). Hold: pick any side.
+            val label = when {
+                drive.empty -> "💾 Insert disk"
+                drive.loading && state.prefs.fdsFastLoad -> "💾 ${drive.shortLabel} · Loading fast…"
+                drive.loading -> "💾 ${drive.shortLabel} · Loading…"
+                drive.sides > 1 -> "💾 ${drive.shortLabel} · Flip ⇄"
+                else -> "💾 ${drive.shortLabel}"
             }
+            Text(
+                label,
+                color = Color.White,
+                style = MaterialTheme.typography.labelLarge,
+                modifier = Modifier
+                    .clip(RoundedCornerShape(50))
+                    .background(Color.Black.copy(alpha = 0.55f))
+                    .combinedClickable(
+                        onClickLabel = if (drive.empty) "Insert disk" else "Flip disk",
+                        onLongClickLabel = "Choose disk side",
+                        onClick = {
+                            vm.fdsAction(
+                                if (drive.empty) com.quillandcell.eightbitden.emu.FdsAction.INSERT
+                                else com.quillandcell.eightbitden.emu.FdsAction.FLIP,
+                            )
+                        },
+                        onLongClick = { if (drive.sides > 1) onChooseSide() },
+                    )
+                    .padding(horizontal = 14.dp, vertical = 8.dp),
+            )
         }
         if (arcade) {
             Surface(onClick = { vm.insertCoin() }, color = Color.Black.copy(alpha = 0.55f), shape = RoundedCornerShape(50)) {
@@ -326,4 +389,64 @@ private fun ResumeNotice(vm: DenViewModel, modifier: Modifier) {
             TextButton(onClick = { vm.dismissResumeNotice() }) { Text("OK", maxLines = 1, softWrap = false) }
         }
     }
+}
+
+/** "This game only" or "All games" for a setting the game doesn't have its own value for yet. */
+@Composable
+private fun LayoutScopeDialog(gameTitle: String, onPick: (thisGameOnly: Boolean) -> Unit, onDismiss: () -> Unit) {
+    androidx.compose.material3.AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Use this touch layout for…") },
+        text = {
+            androidx.compose.foundation.layout.Column {
+                ScopeChoice("This game only", gameTitle) { onPick(true) }
+                ScopeChoice("All games", "Every game without its own layout") { onPick(false) }
+            }
+        },
+        confirmButton = { androidx.compose.material3.TextButton(onClick = onDismiss) { Text("Cancel") } },
+    )
+}
+
+@Composable
+private fun ScopeChoice(title: String, subtitle: String, onClick: () -> Unit) {
+    androidx.compose.foundation.layout.Column(
+        Modifier.fillMaxWidth().clickable(onClick = onClick).padding(vertical = 10.dp),
+    ) {
+        Text(title, style = androidx.compose.material3.MaterialTheme.typography.bodyLarge)
+        Text(
+            subtitle,
+            style = androidx.compose.material3.MaterialTheme.typography.bodySmall,
+            color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+}
+
+/** "Which side goes in?" for disk games (hold the disk button). */
+@Composable
+private fun DiskSidePicker(drive: com.quillandcell.eightbitden.emu.FdsDrive, onPick: (Int) -> Unit, onDismiss: () -> Unit) {
+    androidx.compose.material3.AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Put in a disk side") },
+        text = {
+            androidx.compose.foundation.layout.Column(
+                Modifier.verticalScroll(androidx.compose.foundation.rememberScrollState()),
+            ) {
+                drive.allSides.forEach { side ->
+                    val current = !drive.empty && drive.selectedSide == side
+                    androidx.compose.foundation.layout.Row(
+                        Modifier.fillMaxWidth().clickable { onPick(side) }.padding(vertical = 10.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        androidx.compose.material3.RadioButton(selected = current, onClick = null)
+                        Text(
+                            drive.labelOf(side) + if (current) "  (in the drive)" else "",
+                            style = MaterialTheme.typography.bodyLarge,
+                            modifier = Modifier.padding(start = 12.dp),
+                        )
+                    }
+                }
+            }
+        },
+        confirmButton = { androidx.compose.material3.TextButton(onClick = onDismiss) { Text("Cancel") } },
+    )
 }

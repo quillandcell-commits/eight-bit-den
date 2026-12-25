@@ -1,9 +1,9 @@
 package com.quillandcell.eightbitden.settings
 
 import android.content.Context
+import android.content.SharedPreferences
 import androidx.core.content.edit
 import com.quillandcell.eightbitden.data.db.GameSettingsDao
-import com.quillandcell.eightbitden.data.db.GameSettingsEntity
 import com.quillandcell.eightbitden.emu.AspectMode
 import com.quillandcell.eightbitden.emu.NesPalette
 import com.quillandcell.eightbitden.emu.NtscFilter
@@ -12,8 +12,7 @@ import com.quillandcell.eightbitden.input.LayoutPair
 import com.quillandcell.eightbitden.input.PortDevices
 
 /**
- * Picture / emulation settings that can be set globally or per game.
- * Per-game values live in the game_settings table; global ones in SharedPreferences.
+ * Picture / emulation settings. Each can also be set for one game (see [GlobalSettings.PER_GAME]).
  */
 data class DisplaySettings(
     val aspect: AspectMode = AspectMode.CRT_4_3,
@@ -33,7 +32,7 @@ data class DisplaySettings(
     val overclock: Boolean = false,
 )
 
-/** Global-only preferences (not per game). */
+/** App preferences. A few (fast-forward speed, auto-resume, touch style, picture size) can also be set per game. */
 data class AppPreferences(
     val rewindEnabled: Boolean = true,
     /** Speed used by the fast-forward button / R2: 2 or 4. */
@@ -68,6 +67,10 @@ data class AppPreferences(
     val volume: Int = 100,
     /** Extra audio buffering for Bluetooth headphones (a little more delay, no crackle). */
     val bluetoothAudio: Boolean = false,
+    /** Disk games: run fast while the disk drive is loading (skips most of the waiting). */
+    val fdsFastLoad: Boolean = true,
+    /** Disk games: put the right disk side in automatically when the game asks for it. */
+    val fdsAutoSwitch: Boolean = true,
 ) {
     fun picture(landscape: Boolean): PicturePlacement = if (landscape) pictureLandscape else picturePortrait
     fun withPicture(landscape: Boolean, p: PicturePlacement): AppPreferences =
@@ -78,82 +81,150 @@ data class AppPreferences(
 data class GameSettings(
     val display: DisplaySettings,
     val layouts: LayoutPair,
-    /** True if this game has its own settings (otherwise it follows the global defaults). */
+    /** True if this game has any setting of its own. */
     val perGame: Boolean,
 )
 
-/** SharedPreferences-backed global settings. */
-class GlobalSettings(context: Context) {
-    private val prefs = context.applicationContext.getSharedPreferences("settings", Context.MODE_PRIVATE)
+/**
+ * SharedPreferences-backed settings. With a [gameId] (see [forGame]) the settings in [PER_GAME]
+ * read the game's own value ("g:<gameId>:<key>") when it has one, else the all-games value; and
+ * writing a setting updates the game's own value if it has one, else the all-games value.
+ * Only [setOwn] gives a game its own value.
+ */
+class GlobalSettings private constructor(private val prefs: SharedPreferences, val gameId: Long?) {
+    constructor(context: Context) : this(context.applicationContext.getSharedPreferences("settings", Context.MODE_PRIVATE), null)
+
+    /** The same settings seen from one game (null = all games). */
+    fun forGame(id: Long?): GlobalSettings = if (id == gameId) this else GlobalSettings(prefs, id)
+
+    /** The all-games values (what "Same as all games" shows). */
+    val allGames: GlobalSettings get() = forGame(null)
+
+    private fun gameKey(id: Long, key: String) = "g:$id:$key"
+
+    /** The key to read or write [key] under: the game's own one if it has it. */
+    private fun rk(key: String): String {
+        val id = gameId ?: return key
+        if (key !in PER_GAME) return key
+        val g = gameKey(id, key)
+        return if (prefs.contains(g)) g else key
+    }
+
+    fun hasOwn(key: String): Boolean = gameId?.let { prefs.contains(gameKey(it, key)) } ?: false
+
+    /** How many settings this game has just for itself. */
+    fun ownCount(): Int = gameId?.let { id -> PER_GAME.count { prefs.contains(gameKey(id, it)) } } ?: 0
+
+    /** Gives this game its own [value] for [key], or (null) makes it follow all games again. */
+    fun setOwn(key: String, value: Any?) {
+        val id = gameId ?: return
+        require(key in PER_GAME) { "$key can't be set per game" }
+        val g = gameKey(id, key)
+        prefs.edit {
+            when (value) {
+                null -> remove(g)
+                is Boolean -> putBoolean(g, value)
+                is Int -> putInt(g, value)
+                is Float -> putFloat(g, value)
+                is String -> putString(g, value)
+                else -> error("Unsupported value for $key")
+            }
+        }
+    }
+
+    /** "Use all-games settings": drops every value this game has just for itself. */
+    fun clearOwn() {
+        val id = gameId ?: return
+        prefs.edit { PER_GAME.forEach { remove(gameKey(id, it)) } }
+    }
+
+    /** A game left the library: forget its own settings. */
+    fun forgetGame(id: Long) {
+        val prefix = "g:$id:"
+        val keys = prefs.all.keys.filter { it.startsWith(prefix) }
+        if (keys.isNotEmpty()) prefs.edit { keys.forEach { remove(it) } }
+    }
+
+    /** Forgets the own settings of every game not in [ids] (games that left the library). */
+    fun keepOnlyGames(ids: Set<Long>) {
+        val gone = prefs.all.keys.filter { k ->
+            k.startsWith("g:") && k.substringAfter("g:").substringBefore(':').toLongOrNull()?.let { it !in ids } == true
+        }
+        if (gone.isNotEmpty()) prefs.edit { gone.forEach { remove(it) } }
+    }
 
     var display: DisplaySettings
         get() = DisplaySettings(
-            aspect = enumOf(prefs.getString("aspect", null), AspectMode.CRT_4_3),
-            integerScale = prefs.getBoolean("integer_scale", false),
-            shader = enumOf(prefs.getString("shader", null), ShaderMode.SHARP_BILINEAR),
-            cropOverscan = prefs.getBoolean("crop_overscan", true),
-            runAhead = prefs.getBoolean("run_ahead", false),
-            palette = enumOf(prefs.getString("palette", null), NesPalette.NTSC_COMPOSITE),
-            cropSides = prefs.getBoolean("crop_sides", false),
-            ntscFilter = enumOf(prefs.getString("ntsc_filter", null), NtscFilter.OFF),
-            noSpriteLimit = prefs.getBoolean("no_sprite_limit", false),
-            overclock = prefs.getBoolean("overclock", false),
+            aspect = enumOf(prefs.getString(rk("aspect"), null), AspectMode.CRT_4_3),
+            integerScale = prefs.getBoolean(rk("integer_scale"), false),
+            shader = enumOf(prefs.getString(rk("shader"), null), ShaderMode.SHARP_BILINEAR),
+            cropOverscan = prefs.getBoolean(rk("crop_overscan"), true),
+            runAhead = prefs.getBoolean(rk("run_ahead"), false),
+            palette = enumOf(prefs.getString(rk("palette"), null), NesPalette.NTSC_COMPOSITE),
+            cropSides = prefs.getBoolean(rk("crop_sides"), false),
+            ntscFilter = enumOf(prefs.getString(rk("ntsc_filter"), null), NtscFilter.OFF),
+            noSpriteLimit = prefs.getBoolean(rk("no_sprite_limit"), false),
+            overclock = prefs.getBoolean(rk("overclock"), false),
         )
         set(v) = prefs.edit {
-            putString("aspect", v.aspect.name)
-            putBoolean("integer_scale", v.integerScale)
-            putString("shader", v.shader.name)
-            putBoolean("crop_overscan", v.cropOverscan)
-            putBoolean("run_ahead", v.runAhead)
-            putString("palette", v.palette.name)
-            putBoolean("crop_sides", v.cropSides)
-            putString("ntsc_filter", v.ntscFilter.name)
-            putBoolean("no_sprite_limit", v.noSpriteLimit)
-            putBoolean("overclock", v.overclock)
+            putString(rk("aspect"), v.aspect.name)
+            putBoolean(rk("integer_scale"), v.integerScale)
+            putString(rk("shader"), v.shader.name)
+            putBoolean(rk("crop_overscan"), v.cropOverscan)
+            putBoolean(rk("run_ahead"), v.runAhead)
+            putString(rk("palette"), v.palette.name)
+            putBoolean(rk("crop_sides"), v.cropSides)
+            putString(rk("ntsc_filter"), v.ntscFilter.name)
+            putBoolean(rk("no_sprite_limit"), v.noSpriteLimit)
+            putBoolean(rk("overclock"), v.overclock)
         }
 
     var app: AppPreferences
         get() = AppPreferences(
             rewindEnabled = prefs.getBoolean("rewind", true),
-            fastForwardSpeed = prefs.getInt("ff_speed", 4).let { if (it == 2) 2 else 4 },
+            fastForwardSpeed = prefs.getInt(rk("ff_speed"), 4).let { if (it == 2) 2 else 4 },
             haptics = prefs.getBoolean("haptics", true),
             diagonalAssist = prefs.getBoolean("diagonal_assist", true),
             touchWithController = prefs.getBoolean("touch_with_controller", false),
             autoSave = prefs.getBoolean("auto_save", true),
-            autoResume = prefs.getBoolean("auto_resume", false),
+            autoResume = prefs.getBoolean(rk("auto_resume"), false),
             toggleShoulders = prefs.getBoolean("toggle_shoulders", false),
             turboButtons = prefs.getInt("turbo_buttons", 0),
             turboPeriod = prefs.getInt("turbo_period", 2).coerceIn(1, 4),
             turboTouchButtons = prefs.getBoolean("turbo_touch_buttons", true),
-            touchTheme = prefs.getString("touch_theme", null) ?: "LAVENDER",
-            pictureLandscape = PicturePlacement.decode(prefs.getString("picture_landscape", null), PicturePlacement.LANDSCAPE_DEFAULT),
-            picturePortrait = PicturePlacement.decode(prefs.getString("picture_portrait", null), PicturePlacement.PORTRAIT_DEFAULT),
+            touchTheme = prefs.getString(rk("touch_theme"), null) ?: "LAVENDER",
+            pictureLandscape = PicturePlacement.decode(prefs.getString(rk("picture_landscape"), null), PicturePlacement.LANDSCAPE_DEFAULT),
+            picturePortrait = PicturePlacement.decode(prefs.getString(rk("picture_portrait"), null), PicturePlacement.PORTRAIT_DEFAULT),
             volume = prefs.getInt("volume", 100).coerceIn(0, 100),
             bluetoothAudio = prefs.getBoolean("bluetooth_audio", false),
             consoleSoundFilter = prefs.getBoolean("console_sound_filter", false),
             widescreenTiles = prefs.getInt("widescreen_tiles", 0).coerceIn(0, 12),
             tiltDpad = prefs.getBoolean("tilt_dpad", false),
+            fdsFastLoad = prefs.getBoolean("fds_fast_load", true),
+            fdsAutoSwitch = prefs.getBoolean("fds_auto_switch", true),
         )
         set(v) = prefs.edit {
             putBoolean("rewind", v.rewindEnabled)
-            putInt("ff_speed", v.fastForwardSpeed)
+            putInt(rk("ff_speed"), v.fastForwardSpeed)
             putBoolean("haptics", v.haptics)
             putBoolean("diagonal_assist", v.diagonalAssist)
             putBoolean("touch_with_controller", v.touchWithController)
             putBoolean("auto_save", v.autoSave)
-            putBoolean("auto_resume", v.autoResume)
+            putBoolean(rk("auto_resume"), v.autoResume)
             putBoolean("toggle_shoulders", v.toggleShoulders)
             putInt("turbo_buttons", v.turboButtons)
             putInt("turbo_period", v.turboPeriod)
             putBoolean("turbo_touch_buttons", v.turboTouchButtons)
-            putString("touch_theme", v.touchTheme)
-            putString("picture_landscape", v.pictureLandscape.encode())
-            putString("picture_portrait", v.picturePortrait.encode())
+            putString(rk("touch_theme"), v.touchTheme)
+            putString(rk("picture_landscape"), v.pictureLandscape.encode())
+            putString(rk("picture_portrait"), v.picturePortrait.encode())
             putInt("volume", v.volume)
             putBoolean("bluetooth_audio", v.bluetoothAudio)
             putBoolean("console_sound_filter", v.consoleSoundFilter)
             putInt("widescreen_tiles", v.widescreenTiles)
             putBoolean("tilt_dpad", v.tiltDpad)
+            putBoolean("fds_fast_load", v.fdsFastLoad)
+            putBoolean("fds_auto_switch", v.fdsAutoSwitch)
         }
 
     /** Library layout: "GRID" (cover tiles) or "LIST". */
@@ -192,8 +263,8 @@ class GlobalSettings(context: Context) {
         set(v) = prefs.edit { putStringSet("family_dismissed", v) }
 
     var layouts: LayoutPair
-        get() = LayoutPair.decode(prefs.getString("touch_layout", null))
-        set(v) = prefs.edit { putString("touch_layout", v.encode()) }
+        get() = LayoutPair.decode(prefs.getString(rk("touch_layout"), null))
+        set(v) = prefs.edit { putString(rk("touch_layout"), v.encode()) }
 
     /** Per-controller button mappings, keyed by InputDevice.descriptor. */
     fun controllerMapping(descriptor: String): String? = prefs.getString("pad_$descriptor", null)
@@ -217,66 +288,81 @@ class GlobalSettings(context: Context) {
 
     private inline fun <reified T : Enum<T>> enumOf(name: String?, default: T): T =
         name?.let { n -> enumValues<T>().firstOrNull { it.name == n } } ?: default
-}
 
-/** Resolves and stores settings: per-game override when present, otherwise global. */
-class SettingsRepository(val global: GlobalSettings, private val gameSettings: GameSettingsDao) {
+    companion object {
+        const val ASPECT = "aspect"
+        const val INTEGER_SCALE = "integer_scale"
+        const val SHADER = "shader"
+        const val CROP_OVERSCAN = "crop_overscan"
+        const val CROP_SIDES = "crop_sides"
+        const val PALETTE = "palette"
+        const val NTSC_FILTER = "ntsc_filter"
+        const val NO_SPRITE_LIMIT = "no_sprite_limit"
+        const val OVERCLOCK = "overclock"
+        const val RUN_AHEAD = "run_ahead"
+        const val TOUCH_LAYOUT = "touch_layout"
+        const val TOUCH_THEME = "touch_theme"
+        const val FF_SPEED = "ff_speed"
+        const val AUTO_RESUME = "auto_resume"
+        const val PICTURE_LANDSCAPE = "picture_landscape"
+        const val PICTURE_PORTRAIT = "picture_portrait"
 
-    suspend fun forGame(gameId: Long?): GameSettings {
-        val global = global.display
-        val row = gameId?.let { gameSettings.get(it) }
-        if (row == null) return GameSettings(global, this.global.layouts, perGame = false)
-        return GameSettings(
-            display = DisplaySettings(
-                aspect = row.aspectMode?.let { n -> AspectMode.entries.firstOrNull { it.name == n } } ?: global.aspect,
-                integerScale = row.integerScale ?: global.integerScale,
-                shader = row.shader?.let { n -> ShaderMode.entries.firstOrNull { it.name == n } } ?: global.shader,
-                cropOverscan = row.cropOverscan ?: global.cropOverscan,
-                runAhead = row.runAhead ?: global.runAhead,
-                palette = row.palette?.let { n -> NesPalette.entries.firstOrNull { it.name == n } } ?: global.palette,
-                cropSides = row.cropSides ?: global.cropSides,
-                ntscFilter = row.ntscFilter?.let { n -> NtscFilter.entries.firstOrNull { it.name == n } } ?: global.ntscFilter,
-                noSpriteLimit = row.noSpriteLimit ?: global.noSpriteLimit,
-                overclock = row.overclock ?: global.overclock,
-            ),
-            layouts = row.controllerLayout?.let { LayoutPair.decode(it) } ?: this.global.layouts,
-            perGame = true,
+        /** The settings a game can have its own value for. Everything else is all-games only. */
+        val PER_GAME = setOf(
+            ASPECT, INTEGER_SCALE, SHADER, CROP_OVERSCAN, CROP_SIDES, PALETTE, NTSC_FILTER,
+            NO_SPRITE_LIMIT, OVERCLOCK, RUN_AHEAD, TOUCH_LAYOUT, TOUCH_THEME, FF_SPEED, AUTO_RESUME,
+            PICTURE_LANDSCAPE, PICTURE_PORTRAIT,
         )
     }
+}
 
-    /** Saves to the game's own settings if it has them, otherwise to the global defaults. */
-    suspend fun save(gameId: Long?, settings: GameSettings) {
-        if (gameId != null && settings.perGame) {
-            gameSettings.upsert(settings.toEntity(gameId))
-        } else {
-            global.display = settings.display
-            global.layouts = settings.layouts
-        }
+/**
+ * Resolves and stores settings for a game: its own value for a setting when it has one, otherwise
+ * the all-games value (see [GlobalSettings.forGame]).
+ */
+class SettingsRepository(val global: GlobalSettings, private val gameSettings: GameSettingsDao) {
+
+    fun scoped(gameId: Long?): GlobalSettings = global.forGame(gameId)
+
+    suspend fun forGame(gameId: Long?): GameSettings {
+        migrateLegacy(gameId)
+        val s = scoped(gameId)
+        return GameSettings(s.display, s.layouts, perGame = s.ownCount() > 0)
     }
 
-    /** Turns "custom settings for this game" on (copying the current values) or off. */
-    suspend fun setPerGame(gameId: Long, enabled: Boolean, current: GameSettings): GameSettings =
-        if (enabled) {
-            val s = current.copy(perGame = true)
-            gameSettings.upsert(s.toEntity(gameId))
-            s
-        } else {
-            gameSettings.delete(gameId)
-            GameSettings(global.display, global.layouts, perGame = false)
-        }
+    /** Writes each setting to the game's own value if it has one, otherwise to all games. */
+    suspend fun save(gameId: Long?, settings: GameSettings) {
+        val s = scoped(gameId)
+        s.display = settings.display
+        s.layouts = settings.layouts
+    }
 
-    private fun GameSettings.toEntity(gameId: Long) = GameSettingsEntity(
-        gameId = gameId,
-        aspectMode = display.aspect.name,
-        integerScale = display.integerScale,
-        shader = display.shader.name,
-        controllerLayout = layouts.encode(),
-        cropOverscan = display.cropOverscan,
-        runAhead = display.runAhead,
-        palette = display.palette.name,
-        cropSides = display.cropSides,
-        ntscFilter = display.ntscFilter.name,
-        noSpriteLimit = display.noSpriteLimit,
-        overclock = display.overclock,
-    )
+    /**
+     * Up to 1.1.0 a game had either all its own picture settings (the game_settings table) or
+     * none. Keeps the ones that differ from all games as the game's own values, then drops the row.
+     */
+    suspend fun migrateLegacy(gameId: Long?) {
+        val id = gameId ?: return
+        val row = gameSettings.get(id) ?: return
+        val g = global.display
+        val s = scoped(id)
+        fun own(key: String, value: Any?, globalValue: Any) { if (value != null && value != globalValue) s.setOwn(key, value) }
+        own(GlobalSettings.ASPECT, row.aspectMode, g.aspect.name)
+        own(GlobalSettings.INTEGER_SCALE, row.integerScale, g.integerScale)
+        own(GlobalSettings.SHADER, row.shader, g.shader.name)
+        own(GlobalSettings.CROP_OVERSCAN, row.cropOverscan, g.cropOverscan)
+        own(GlobalSettings.RUN_AHEAD, row.runAhead, g.runAhead)
+        own(GlobalSettings.PALETTE, row.palette, g.palette.name)
+        own(GlobalSettings.CROP_SIDES, row.cropSides, g.cropSides)
+        own(GlobalSettings.NTSC_FILTER, row.ntscFilter, g.ntscFilter.name)
+        own(GlobalSettings.NO_SPRITE_LIMIT, row.noSpriteLimit, g.noSpriteLimit)
+        own(GlobalSettings.OVERCLOCK, row.overclock, g.overclock)
+        own(GlobalSettings.TOUCH_LAYOUT, row.controllerLayout?.let { LayoutPair.decode(it).encode() }, global.layouts.encode())
+        gameSettings.delete(id)
+    }
+
+    /** Moves every game's old settings over (app start). */
+    suspend fun migrateAllLegacy() {
+        gameSettings.allIds().forEach { migrateLegacy(it) }
+    }
 }

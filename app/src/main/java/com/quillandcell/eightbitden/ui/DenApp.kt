@@ -12,8 +12,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.quillandcell.eightbitden.Brand
 import com.quillandcell.eightbitden.BuildConfig
 import com.quillandcell.eightbitden.DenApplication
 import com.quillandcell.eightbitden.emu.EmulatorState
@@ -186,9 +188,23 @@ private fun DenAppContent(app: DenApplication) {
                     onPickSyncFolder = { libraryVm.setSyncFolder(it) },
                     onSyncNow = libraryVm::syncNow,
                     onStopSync = libraryVm::stopSync,
+                    gamePrefs = { app.settings.scoped(it.id) },
                 ),
             )
         }
+    }
+
+    // A disk game was opened before the player added the Disk System BIOS: explain and offer it.
+    val biosPrompt by denVm.biosPrompt.collectAsStateWithLifecycle()
+    val biosPromptPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) denVm.importFdsBios(uri) else denVm.dismissBiosPrompt()
+    }
+    biosPrompt?.let { (game, _) ->
+        FdsBiosPrompt(
+            gameTitle = game.displayTitle,
+            onChoose = { biosPromptPicker.launchSafely(arrayOf("*/*"), context) },
+            onDismiss = denVm::dismissBiosPrompt,
+        )
     }
 
     // First launch: three short cards (games, menu, saves). Reopen from the library's ⋮ menu.
@@ -220,4 +236,32 @@ private fun DenAppContent(app: DenApplication) {
             onDismiss = denVm::closePro,
         )
     }
+}
+
+/** First time a Famicom Disk System game is opened without the BIOS: what it is and how to add it. */
+@androidx.compose.runtime.Composable
+private fun FdsBiosPrompt(gameTitle: String, onChoose: () -> Unit, onDismiss: () -> Unit) {
+    androidx.compose.material3.AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { androidx.compose.material3.Text("This is a disk game") },
+        text = {
+            androidx.compose.foundation.layout.Column(verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp)) {
+                androidx.compose.material3.Text(
+                    "$gameTitle is a Famicom Disk System game. Disk games start up through the Disk System's own " +
+                        "startup program, a small file called disksys.rom (exactly 8 KB) that lives in the Disk System's RAM adapter.",
+                )
+                androidx.compose.material3.Text(
+                    "It's copyrighted, so ${Brand.NAME} can't include or download it. If you own a Disk System, copy the file " +
+                        "from it and pick it once: every disk game will work from then on. Cartridge games never need it.",
+                )
+                androidx.compose.material3.Text(
+                    "${Brand.NAME} checks the file and tells you if it's the standard version. You can change it later in the " +
+                        "home screen's ⚙ menu > Disk System BIOS.",
+                    style = androidx.compose.material3.MaterialTheme.typography.bodySmall,
+                )
+            }
+        },
+        confirmButton = { androidx.compose.material3.TextButton(onClick = onChoose) { androidx.compose.material3.Text("Choose disksys.rom") } },
+        dismissButton = { androidx.compose.material3.TextButton(onClick = onDismiss) { androidx.compose.material3.Text("Not now") } },
+    )
 }

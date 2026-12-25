@@ -17,8 +17,8 @@ android {
         applicationId = "com.quillandcell.eightbitden"
         minSdk = 26
         targetSdk = 36 // Google Play requires Android 16 for new apps
-        versionCode = 4
-        versionName = "1.1.0"
+        versionCode = 6
+        versionName = "1.3.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 

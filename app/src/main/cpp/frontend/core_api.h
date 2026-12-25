@@ -49,6 +49,10 @@ struct CoreApi {
     // and control. Null for other cores.
     int (*den_fds_status)() = nullptr;
     int (*den_fds_command)(int command, int arg) = nullptr;
+    // Patch 0002: drive busy (fast loading), automatic side switching, direct side insert.
+    int (*den_fds_busy)() = nullptr;
+    void (*den_fds_set_auto)(int on) = nullptr;
+    int (*den_fds_insert_side)(int side) = nullptr;
 
     // Returns false and fills `error` if the library or a required symbol is missing.
     bool open(const std::string& libraryPath, std::string& error);

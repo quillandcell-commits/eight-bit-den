@@ -32,7 +32,7 @@ class DenApplication : Application() {
     val appScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
     val database: DenDatabase by lazy { DenDatabase.create(this) }
-    val library: LibraryRepository by lazy { LibraryRepository(this, database, appScope) }
+    val library: LibraryRepository by lazy { LibraryRepository(this, database, appScope) { ids -> globalSettings.keepOnlyGames(ids) } }
     val romImporter: RomImporter by lazy { RomImporter(this) }
     val patches: PatchStore by lazy { PatchStore(this) }
 
@@ -64,6 +64,8 @@ class DenApplication : Application() {
         // Pick up games added, renamed or deleted while the app was closed (fast: unchanged
         // files aren't re-read).
         library.rescanAll()
+        // 1.2.0: games' old all-or-nothing custom settings become per-setting values.
+        appScope.launch(Dispatchers.IO) { runCatching { settings.migrateAllLegacy() } }
         // Restore a Pro purchase (or notice a refund) and follow changes in a running game.
         proStore.start()
         appScope.launch { entitlements.isPro.drop(1).collect { session.onEntitlementsChanged() } }

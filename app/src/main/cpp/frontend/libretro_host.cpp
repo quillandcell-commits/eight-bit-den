@@ -123,7 +123,10 @@ bool LibretroHost::loadGame(const std::string& romPath, std::string& error) {
     audio_.clear();
     framesRun_.store(0);
     fdsStep_ = 0;
+    fdsTarget_ = -1;
     fdsRequest_.store(0);
+    fdsAutoDirty_.store(true);
+    fdsBusy_.store(false);
     fdsStatus_.store(api_.den_fds_status ? api_.den_fds_status() : -1);
     romPath_ = romPath;
     guardActive_ = false;
@@ -202,20 +205,41 @@ void LibretroHost::applyPortDevices() {
 void LibretroHost::runFdsRequests() {
     if (!api_.den_fds_status || !api_.den_fds_command) return;
     const int status = api_.den_fds_status();
-    const int request = fdsRequest_.exchange(0);
+    if (status >= 0 && api_.den_fds_set_auto && fdsAutoDirty_.exchange(false)) {
+        api_.den_fds_set_auto(fdsAutoSwitch_.load() ? 1 : 0);
+    }
+    const int packed = fdsRequest_.exchange(0);
+    const int request = packed & 0xFF;
+    const int arg = (packed >> 8) & 0xFF;
     if (request != 0 && status >= 0) {
+        const int sides = status & 0x0F;
+        const int selected = (status >> 4) & 0x0F;
         switch (static_cast<FdsAction>(request - 1)) {
             case FdsAction::Eject: api_.den_fds_command(0, 0); fdsStep_ = 0; break;
             case FdsAction::Insert: api_.den_fds_command(1, 0); fdsStep_ = 0; break;
             case FdsAction::NextSide: api_.den_fds_command(2, 0); fdsStep_ = 0; break;
             case FdsAction::Flip:
+                // The other side of this disk (A <-> B); one-sided disks: the next one.
+                fdsTarget_ = ((selected ^ 1) < sides) ? (selected ^ 1) : (selected + 1) % (sides > 0 ? sides : 1);
                 api_.den_fds_command(0, 0);   // eject now ...
-                fdsStep_ = kFdsSwapFrames;    // ... next side goes in after the game saw it empty
+                fdsStep_ = kFdsSwapFrames;    // ... the side goes in after the game saw it empty
+                break;
+            case FdsAction::InsertSide:
+                if (arg < sides) {
+                    fdsTarget_ = arg;
+                    api_.den_fds_command(0, 0);
+                    fdsStep_ = kFdsSwapFrames;
+                }
                 break;
         }
     } else if (fdsStep_ > 0 && --fdsStep_ == 0) {
-        api_.den_fds_command(2, 0);
+        if (fdsTarget_ >= 0) {
+            api_.den_fds_command(3, fdsTarget_);  // select the side (drive is empty)
+        } else {
+            api_.den_fds_command(2, 0);
+        }
         api_.den_fds_command(1, 0);
+        fdsTarget_ = -1;
     }
     fdsStatus_.store(api_.den_fds_status(), std::memory_order_relaxed);
 }
@@ -260,6 +284,19 @@ void LibretroHost::runFrame() {
         }
     } else {
         api_.run();
+    }
+    // Fast disk loading: while the drive moves data (and nobody is rewinding or flipping),
+    // run extra frames whose picture and sound are dropped.
+    if (api_.den_fds_busy && fdsStatus_.load(std::memory_order_relaxed) >= 0) {
+        bool busy = api_.den_fds_busy() != 0;
+        fdsBusy_.store(busy, std::memory_order_relaxed);
+        if (busy && fdsFastLoad_.load(std::memory_order_relaxed) && !rewindActive_ && fdsStep_ == 0) {
+            hideVideo_ = true;
+            hideAudio_ = true;
+            for (int i = 0; i < kFdsFastFrames && api_.den_fds_busy(); ++i) api_.run();
+            hideVideo_ = false;
+            hideAudio_ = false;
+        }
     }
     framesRun_.fetch_add(1);
     if (++framesSinceAutoFlush_ >= kAutoFlushFrames) {

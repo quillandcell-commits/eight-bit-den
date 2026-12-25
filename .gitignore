@@ -69,3 +69,5 @@ store-assets/shoot/format_tests/
 store-assets/shoot/my_cover.png
 store-assets/shoot/demo_games/*.png
 build.request
+tools/emu5672.bat
+tools/emu5672.txt

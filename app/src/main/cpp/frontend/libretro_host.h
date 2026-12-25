@@ -137,10 +137,21 @@ public:
     // Drive state, refreshed every frame: -1 = not a disk game; else bits 0-3 sides, 4-7 the
     // selected side (0 = disk 1 side A), bit 8 drive empty. Any thread.
     int fdsStatus() const { return fdsStatus_.load(std::memory_order_relaxed); }
-    enum class FdsAction : int { Eject = 0, Insert = 1, Flip = 2, NextSide = 3 };
+    enum class FdsAction : int { Eject = 0, Insert = 1, Flip = 2, NextSide = 3, InsertSide = 4 };
     // Queued, then done on the emulation thread between frames. Flip = eject, wait ~0.5 s so
-    // the game notices the empty drive, select the next side, insert it.
-    void requestFds(FdsAction action) { fdsRequest_.store(static_cast<int>(action) + 1); }
+    // the game notices the empty drive, then insert the other side of the same disk (or the
+    // next side for one-sided disks). InsertSide = eject, wait, insert side [arg].
+    void requestFds(FdsAction action, int arg = 0) {
+        fdsRequest_.store((static_cast<int>(action) + 1) | ((arg & 0xFF) << 8));
+    }
+    // Patch 0002 options (any thread; applied on the emulation thread).
+    // Fast loading: while the drive is moving data, run up to kFdsFastFrames extra frames per
+    // frame (picture and sound of the extra frames dropped), so loading takes a fraction of
+    // the time. Automatic side switching: the right side goes in when the game asks for it.
+    void setFdsFastLoad(bool on) { fdsFastLoad_.store(on); }
+    void setFdsAutoSwitch(bool on) { fdsAutoSwitch_.store(on); fdsAutoDirty_.store(true); }
+    bool fdsLoading() const { return fdsBusy_.load(std::memory_order_relaxed); }
+    static constexpr int kFdsFastFrames = 7;
     static constexpr int kFdsSwapFrames = 30;
 
     // On-screen messages from the core ("Disk 1 Side B Inserted", "FDS BIOS missing" ...).
@@ -226,6 +237,11 @@ private:
     std::atomic<int> fdsStatus_{-1};
     std::atomic<int> fdsRequest_{0};   // FdsAction + 1, 0 = none
     int fdsStep_ = 0;                  // emulation thread: frames left in a Flip
+    int fdsTarget_ = -1;               // emulation thread: side to insert when fdsStep_ ends
+    std::atomic<bool> fdsFastLoad_{true};
+    std::atomic<bool> fdsAutoSwitch_{true};
+    std::atomic<bool> fdsAutoDirty_{true};
+    std::atomic<bool> fdsBusy_{false};
     void runFdsRequests();
     std::mutex messagesMutex_;
     std::vector<std::string> messages_;  // guarded by messagesMutex_

@@ -53,7 +53,10 @@ bool CoreApi::open(const std::string& libraryPath, std::string& error) {
               bind(handle, "retro_bsnes_flush_sram", bsnes_flush_sram, error, /*required=*/false) &&
               bind(handle, "retro_bsnes_sram_regions", bsnes_sram_regions, error, /*required=*/false) &&
               bind(handle, "retro_den_fds_status", den_fds_status, error, /*required=*/false) &&
-              bind(handle, "retro_den_fds_command", den_fds_command, error, /*required=*/false);
+              bind(handle, "retro_den_fds_command", den_fds_command, error, /*required=*/false) &&
+              bind(handle, "retro_den_fds_busy", den_fds_busy, error, /*required=*/false) &&
+              bind(handle, "retro_den_fds_set_auto", den_fds_set_auto, error, /*required=*/false) &&
+              bind(handle, "retro_den_fds_insert_side", den_fds_insert_side, error, /*required=*/false);
     if (!ok) {
         close();
         return false;

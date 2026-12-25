@@ -53,9 +53,18 @@ enum class NtscFilter(val coreValue: String, val label: String) {
 enum class FdsAction(val nativeValue: Int) { EJECT(0), INSERT(1), FLIP(2), NEXT_SIDE(3) }
 
 /** The disk drive of a running FDS game, decoded from NativeBridge.nativeFdsStatus(). */
-data class FdsDrive(val sides: Int, val selectedSide: Int, val empty: Boolean) {
+data class FdsDrive(val sides: Int, val selectedSide: Int, val empty: Boolean, val loading: Boolean = false) {
     /** "Disk 1 side A" */
-    val sideLabel: String get() = "Disk ${selectedSide / 2 + 1} side ${if (selectedSide % 2 == 0) "A" else "B"}"
+    val sideLabel: String get() = labelOf(selectedSide)
+
+    /** Short form for the on-screen button: "Side A", or "Disk 2 · B" for multi-disk games. */
+    val shortLabel: String get() = if (sides <= 2) "Side ${sideLetter(selectedSide)}" else "Disk ${selectedSide / 2 + 1} · ${sideLetter(selectedSide)}"
+
+    /** Every side of the game, for the "Choose side" list. */
+    val allSides: List<Int> get() = (0 until sides).toList()
+
+    fun labelOf(side: Int): String = "Disk ${side / 2 + 1} side ${sideLetter(side)}"
+    private fun sideLetter(side: Int) = if (side % 2 == 0) "A" else "B"
 
     companion object {
         fun decode(status: Int): FdsDrive? =

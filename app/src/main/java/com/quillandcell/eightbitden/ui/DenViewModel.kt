@@ -90,6 +90,11 @@ class DenViewModel(private val app: DenApplication) : ViewModel() {
      * [resume]: true = continue from the auto-save, false = power on, null = follow the setting.
      */
     fun playGame(game: GameEntity, resume: Boolean? = null) {
+        // Disk games need the player's own BIOS: ask for it first, in plain words.
+        if (isDiskGame(game) && _fdsBios.value == null) {
+            _biosPrompt.value = game to resume
+            return
+        }
         viewModelScope.launch {
             app.library.markPlayed(game.id)
             val patch = withContext(Dispatchers.IO) { app.patches.active(game.id) }
@@ -200,7 +205,14 @@ class DenViewModel(private val app: DenApplication) : ViewModel() {
 
     fun updateLayouts(layouts: LayoutPair) = viewModelScope.launch { session.updateLayouts(layouts) }
 
-    fun setPerGameSettings(enabled: Boolean) = viewModelScope.launch { session.setPerGameSettings(enabled) }
+    /** New touch layout from the editor: just for this game, or for all games. */
+    fun saveLayouts(layouts: LayoutPair, thisGameOnly: Boolean) = viewModelScope.launch { session.saveLayouts(layouts, thisGameOnly) }
+
+    /** The running game's settings (own values first, then all games). */
+    val gamePrefs: com.quillandcell.eightbitden.settings.GlobalSettings get() = session.gamePrefs
+
+    /** The Game settings sheet changed something: apply it to the running game straight away. */
+    fun reloadSettings() = viewModelScope.launch { session.reloadSettings() }
 
     fun updatePrefs(change: (AppPreferences) -> AppPreferences) = viewModelScope.launch { session.updatePrefs(change) }
     fun setPictureOrientation(landscape: Boolean) = session.setPictureOrientation(landscape)
@@ -254,6 +266,15 @@ class DenViewModel(private val app: DenApplication) : ViewModel() {
 
     // ---- Famicom Disk System BIOS (the player's own file) ----
     private val _fdsBios = MutableStateFlow(FdsBios.status(session.systemDir))
+
+    /** A disk game waiting for its BIOS (shown as a friendly prompt), with its resume choice. */
+    private val _biosPrompt = MutableStateFlow<Pair<GameEntity, Boolean?>?>(null)
+    val biosPrompt: StateFlow<Pair<GameEntity, Boolean?>?> = _biosPrompt.asStateFlow()
+    fun dismissBiosPrompt() { _biosPrompt.value = null }
+
+    private fun isDiskGame(game: GameEntity) = game.chip == "DISK" || game.fileName.endsWith(".fds", ignoreCase = true)
+
+    fun fdsInsertSide(side: Int) = viewModelScope.launch { session.fdsInsertSide(side) }
     /** null = not added yet. */
     val fdsBios: StateFlow<FdsBios.Check?> = _fdsBios.asStateFlow()
 
@@ -268,6 +289,8 @@ class DenViewModel(private val app: DenApplication) : ViewModel() {
         result.onSuccess { check ->
             _fdsBios.value = check
             _message.value = "Disk System BIOS added. ${check.message}"
+            // Started from the "this game needs the BIOS" prompt: play the game now.
+            _biosPrompt.value?.let { (game, resume) -> _biosPrompt.value = null; playGame(game, resume) }
         }.onFailure { _message.value = it.message ?: "Couldn't add that file" }
     }
 

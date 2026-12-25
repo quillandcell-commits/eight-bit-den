@@ -1,4 +1,63 @@
-# 8-Bit Den — handoff (Dec 10, 2026)
+# 8-Bit Den — handoff (updated Dec 25, 2026: 1.3.0)
+
+## NEW in 1.3.0 (versionCode 6): full Famicom Disk System support
+**Core patch** `third_party/patches/0002-den-fds-auto-switch-fast-load.patch` (applied in
+`third_party/libretro-fceumm/src/fds.c`), exports used via dlopen (optional symbols):
+* `retro_den_fds_busy()` — 1 while the drive moves data (any $4031 read / $4024 write in the last
+  ~4 frames, or a seek with the motor on). Frontend (`LibretroHost::runFrame`) then runs up to 7
+  extra frames per frame with picture + sound dropped = **fast disk loading** (pref, default on;
+  skipped while rewinding or during a flip).
+* `retro_den_fds_set_auto(on)` + read hook on **$E445** (BIOS "check disk header"): reads the
+  10-byte disk ID the game wants (pointer at $00/$01, $FF = wildcard), finds the ONE matching side
+  (header bytes $0F-$18) and puts it in the drive = **automatic side switching** (Mesen's approach;
+  disabled for that game if 2+ sides match). Pref, default on.
+* `retro_den_fds_insert_side(n)` — direct insert (not used by the UI path yet; UI uses command 3).
+**Frontend:** `FdsAction.InsertSide` (eject → 30 frames → select side n → insert); **Flip** now
+goes to the other side of the same disk (A↔B) instead of "next side". JNI: `nativeFdsInsertSide`,
+`nativeSetFdsOptions(fast, auto)`, `nativeFdsLoading`.
+**UI:**
+* 💾 chip (top-left in game): "Side A · Flip ⇄" / "Disk 2 · B" / "Loading fast…" / "Insert disk".
+  Tap = flip/insert, **long-press = side picker** dialog (all sides).
+* Quick Menu › Disk: side chips (multi-disk games), switches **Switch sides automatically** and
+  **Fast disk loading**, explanation text.
+* Snackbar "Disk 1 side B is in (switched automatically)" when the core switched without a request.
+* **First-time BIOS prompt:** playing a disk game (library chip DISK or .fds name) with no BIOS
+  shows "This is a disk game" (what disksys.rom is, why we can't include it) + *Choose disksys.rom*;
+  after a successful import the game starts. Settings path unchanged (home ⚙ › Disk System BIOS).
+  BIOS hash check unchanged (MD5 ca30b50f880eb660a320674ed365ef7a → "Verified", other 8 KB → warning).
+* Library sheet for disk games: "Disk saves: <name>.srm (your .fds file is never changed)",
+  export/import of that save allowed (same Pro rule as battery saves).
+**Saves:** FCEUmm exposes the whole modified disk image as SAVE_RAM; we already write it atomically
+as `<saveName>.srm` (RetroArch-compatible). The .fds in the user's folder is never written. Save
+states / rewind store the disk *diff* (core PreSave/PostSave XOR), so they work with disk writes.
+
+### Test kit (no Nintendo files; all CC0, made by `tools/fds-test-kit/make_fds_test_kit.py`)
+`test-media/fds/`: `den-test-bios.rom` (8 KB stand-in BIOS — a tiny test program, NOT Nintendo's;
+the app will say it's "not the standard BIOS dump", which is expected), `Den FDS Test (2 sides).fds`,
+`Den FDS Test (2 sides).zip`, `Den FDS Test (2 disks).fds`. On screen: disk/side in the drive, a
+counter saved on the disk; **A** = save +1 to the disk, **B** = ask the BIOS ($E445) for the other
+side (auto switching answers it), **SELECT** = 4-second load (fast loading shortens it).
+Real games need Craig's own disksys.rom (never bundled, never downloaded).
+
+### For Antigravity — please check
+1. Import `den-test-bios.rom` from the first-time prompt; the disk game then starts by itself.
+2. Disk chip: tap flips A↔B (screen shows SIDE B after ~0.5 s); hold → side picker (2-disk image).
+3. B on the test disk with auto switching on → SIDE changes + snackbar; off → stays.
+4. A a few times → counter rises; quit + reopen → counter kept; original .fds unchanged (size/date).
+5. Save state after saving to disk, press A again, load state → counter goes back; rewind works.
+6. SELECT with fast loading on vs off (chip shows "Loading fast…" / "Loading…").
+7. Zipped .fds opens; library shows the Disk badge; no crash portrait/landscape.
+
+## 1.2.0 (versionCode 5): per-game settings
+Same design as DS Den 1.2.0: `GlobalSettings.forGame(id)` reads/writes "g:<id>:<key>" overrides
+for PER_GAME keys (picture, palette, filters, crop, sprite limit, overclock, run-ahead, touch
+layout/style, fast-forward speed, auto-resume, picture size). `GameSettingsSheet` from the library
+long-press and the in-game menu; layout editor asks "This game only / All games"; old 1.1.0
+game_settings rows migrate on start; games leaving the library lose their overrides.
+
+---
+
+## Original handoff (Dec 10, 2026)
 
 For Craig and Antigravity (coach / tester / critic). New Den app: **8-Bit Den**, an NES / Famicom /
 Famicom Disk System emulator, package `com.quillandcell.eightbitden`, FCEUmm core, forked from
