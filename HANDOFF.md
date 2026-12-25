@@ -1,4 +1,17 @@
-# 8-Bit Den — handoff (updated Dec 25, 2026: 1.3.0)
+# 8-Bit Den — handoff (updated Dec 25, 2026: 1.3.1)
+
+## 1.3.1 (versionCode 7) — ships instead of 1.3.0 (never released)
+* **Fix (found by Antigravity's retest):** a disk game opened after a battery-save cartridge in
+  the same session got that cartridge's stale 8 KB save (freed memory) as its disk save.
+  Core patch `third_party/patches/0003-den-fds-save-after-cartridge.patch` (libretro.c: disk games
+  answered first in retro_get_memory_*, cartridge battery info cleared in retro_unload_game).
+  Frontend guard (`LibretroHost::readSrmIntoCore`): a disk game's .srm must be exactly the disk
+  size, otherwise it's ignored (protects players who already got a wrong 8 KB file).
+  Verified headless (cartridge → disk game = 131000 bytes) and on the emulator.
+* Disk chip hidden while rewinding (it crowded the "⏪ Rewinding" label in portrait).
+* Antigravity 1.3.0 retest: 13/14 PASS, #10 (controller L1) skipped (no gamepad). Please re-run
+  #7 and #9 after playing a battery cartridge first (e.g. Den Cartridge Test) in the same session.
+
 
 ## NEW in 1.3.0 (versionCode 6): full Famicom Disk System support
 **Core patch** `third_party/patches/0002-den-fds-auto-switch-fast-load.patch` (applied in

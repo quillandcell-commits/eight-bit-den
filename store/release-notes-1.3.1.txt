@@ -1,0 +1,117 @@
+<en-US>
+New: full Famicom Disk System support.
+• Sides switch automatically when the game asks for side B
+• Fast disk loading skips the long waits (on by default)
+• One-tap disk button: tap to flip, hold to pick any disk
+• Disk saves are kept separately; your .fds files are never changed
+• A friendly guide to adding the BIOS from your own Disk System, checked for you
+Also: per-game settings for picture, speed and touch controls.
+</en-US>
+<es-419>
+Nuevo: soporte completo de Famicom Disk System.
+• El lado cambia solo cuando el juego pide el lado B
+• Carga rápida de disco sin largas esperas (activada)
+• Botón de disco: toca para girar, mantén para elegir disco
+• Las partidas del disco se guardan aparte; tus .fds no cambian
+• Guía para añadir el BIOS de tu propio Disk System, que la app comprueba
+Además: ajustes por juego de imagen, velocidad y controles.
+</es-419>
+<es-US>
+Nuevo: soporte completo de Famicom Disk System.
+• El lado cambia solo cuando el juego pide el lado B
+• Carga rápida de disco sin largas esperas (activada)
+• Botón de disco: toca para girar, mantén para elegir disco
+• Las partidas del disco se guardan aparte; tus .fds no cambian
+• Guía para añadir el BIOS de tu propio Disk System, que la app comprueba
+Además: ajustes por juego de imagen, velocidad y controles.
+</es-US>
+<es-ES>
+Nuevo: soporte completo de Famicom Disk System.
+• El lado cambia solo cuando el juego pide la cara B
+• Carga rápida de disco sin largas esperas (activada)
+• Botón de disco: toca para girar, mantén pulsado para elegir disco
+• Las partidas del disco se guardan aparte; tus .fds no cambian
+• Guía para añadir la BIOS de tu propio Disk System, que la app comprueba
+Además: ajustes por juego de imagen, velocidad y controles.
+</es-ES>
+<pt-BR>
+Novo: suporte completo ao Famicom Disk System.
+• O lado troca sozinho quando o jogo pede o lado B
+• Carregamento rápido de disco, sem longas esperas (ligado)
+• Botão de disco: toque para virar, segure para escolher o disco
+• Os saves do disco ficam separados; seus .fds não mudam
+• Guia para adicionar o BIOS do seu próprio Disk System, conferido pelo app
+Também: configurações por jogo de imagem, velocidade e controles.
+</pt-BR>
+<fr-FR>
+Nouveau : prise en charge complète du Famicom Disk System.
+• La face change toute seule quand le jeu demande la face B
+• Chargement rapide du disque, sans longues attentes (activé)
+• Bouton disque : touchez pour retourner, appui long pour choisir
+• Sauvegardes de disque gardées à part ; vos .fds ne changent pas
+• Guide pour ajouter le BIOS de votre Disk System, vérifié par l'app
+Aussi : réglages par jeu pour l'image, la vitesse et les commandes.
+</fr-FR>
+<de-DE>
+Neu: volle Unterstützung für das Famicom Disk System.
+• Die Seite wechselt automatisch, wenn das Spiel Seite B will
+• Schnelles Laden überspringt die langen Wartezeiten (an)
+• Disk-Taste: tippen zum Wenden, halten zum Wählen der Disk
+• Disk-Spielstände separat gespeichert; .fds-Dateien bleiben unverändert
+• Anleitung zum Hinzufügen des BIOS deines Disk Systems, von der App geprüft
+Außerdem: Einstellungen pro Spiel für Bild, Tempo und Steuerung.
+</de-DE>
+<it-IT>
+Novità: supporto completo al Famicom Disk System.
+• Il lato cambia da solo quando il gioco chiede il lato B
+• Caricamento rapido del disco senza lunghe attese (attivo)
+• Pulsante disco: tocca per girare, tieni premuto per scegliere
+• Salvataggi del disco separati; i tuoi .fds non cambiano
+• Guida per aggiungere il BIOS del tuo Disk System, verificato dall'app
+Inoltre: impostazioni per gioco di immagine, velocità e comandi.
+</it-IT>
+<ja-JP>
+新機能：ファミコン ディスクシステムに完全対応
+• ゲームがB面を求めると自動で面を切り替え
+• 高速ディスク読み込みで待ち時間をスキップ（初期設定でオン）
+• ディスクボタン：タップで面を入れ替え、長押しでディスクを選択
+• ディスクのセーブは別に保存、.fdsファイルは変更しません
+• ご自身のディスクシステムのBIOSを追加する案内付き（アプリが確認）
+ほかに：画面・速度・タッチ操作のゲームごとの設定
+</ja-JP>
+<ko-KR>
+새 기능: 패미컴 디스크 시스템 완벽 지원
+• 게임이 B면을 요구하면 자동으로 면 전환
+• 빠른 디스크 로딩으로 긴 대기 시간 생략(기본 켜짐)
+• 디스크 버튼: 탭하면 면 전환, 길게 누르면 디스크 선택
+• 디스크 저장은 따로 보관되며 .fds 파일은 바뀌지 않음
+• 본인 디스크 시스템의 BIOS 추가 안내(앱이 확인)
+그리고: 화면, 속도, 터치 조작의 게임별 설정
+</ko-KR>
+<id>
+Baru: dukungan penuh Famicom Disk System.
+• Sisi berganti otomatis saat game meminta sisi B
+• Pemuatan disk cepat tanpa menunggu lama (aktif)
+• Tombol disk: ketuk untuk membalik, tahan untuk memilih disk
+• Simpanan disk disimpan terpisah; file .fds-mu tidak diubah
+• Panduan menambahkan BIOS dari Disk System milikmu, diperiksa aplikasi
+Juga: pengaturan per game untuk gambar, kecepatan, dan kontrol.
+</id>
+<tr-TR>
+Yeni: Famicom Disk System için tam destek.
+• Oyun B yüzünü istediğinde yüz otomatik değişir
+• Hızlı disk yükleme uzun beklemeleri atlar (açık)
+• Disk düğmesi: dokun çevir, basılı tut disk seç
+• Disk kayıtları ayrı tutulur; .fds dosyaların değişmez
+• Kendi Disk System'ının BIOS'unu ekleme rehberi, uygulama kontrol eder
+Ayrıca: görüntü, hız ve dokunmatik kontroller için oyuna özel ayarlar.
+</tr-TR>
+<pl-PL>
+Nowość: pełna obsługa Famicom Disk System.
+• Strona zmienia się sama, gdy gra prosi o stronę B
+• Szybkie wczytywanie dysku bez długiego czekania (włączone)
+• Przycisk dysku: dotknij, by odwrócić, przytrzymaj, by wybrać dysk
+• Zapisy z dysku trzymane osobno; pliki .fds się nie zmieniają
+• Przewodnik dodawania BIOS z własnego Disk System, sprawdzany przez aplikację
+Także: ustawienia dla każdej gry dla obrazu, szybkości i sterowania.
+</pl-PL>

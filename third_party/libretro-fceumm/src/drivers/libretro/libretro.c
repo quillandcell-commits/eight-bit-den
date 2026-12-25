@@ -4464,6 +4464,15 @@ void retro_unload_game(void)
    }
 #endif
    FCEUI_CloseGame();
+   /* 8-Bit Den patch 0003: forget the closed cartridge's battery RAM (its memory is
+    * freed), so the next game (a disk game, or a cartridge without a battery) never
+    * reports it as its own save. */
+   iNESCart.battery = 0;
+   iNESCart.SaveGame[0] = NULL;
+   iNESCart.SaveGameLen[0] = 0;
+   UNIFCart.battery = 0;
+   UNIFCart.SaveGame[0] = NULL;
+   UNIFCart.SaveGameLen[0] = 0;
 #if defined(_3DS)
    if (fceu_video_out)
       linearFree(fceu_video_out);
@@ -4492,12 +4501,15 @@ void *retro_get_memory_data(unsigned type)
    switch(type)
    {
       case RETRO_MEMORY_SAVE_RAM:
-         if (iNESCart.battery && iNESCart.SaveGame[0] && iNESCart.SaveGameLen[0])
+         /* 8-Bit Den patch 0003: disk games first. iNESCart / UNIFCart are only cleared
+          * when another cartridge loads, so after a battery cartridge they still describe
+          * that (closed) game: a disk game opened next got its stale 8 KB save. */
+         if (GameInfo && GameInfo->type == GIT_FDS)
+            return FDSROM_ptr();
+         else if (iNESCart.battery && iNESCart.SaveGame[0] && iNESCart.SaveGameLen[0])
             return iNESCart.SaveGame[0];
          else if (UNIFCart.battery && UNIFCart.SaveGame[0] && UNIFCart.SaveGameLen[0])
             return UNIFCart.SaveGame[0];
-         else if (GameInfo && GameInfo->type == GIT_FDS)
-            return FDSROM_ptr();
          else
             data = NULL;
          break;
@@ -4519,12 +4531,12 @@ size_t retro_get_memory_size(unsigned type)
    switch(type)
    {
       case RETRO_MEMORY_SAVE_RAM:
-         if (iNESCart.battery && iNESCart.SaveGame[0] && iNESCart.SaveGameLen[0])
+         if (GameInfo && GameInfo->type == GIT_FDS)   /* 8-Bit Den patch 0003 */
+            size = FDSROM_size();
+         else if (iNESCart.battery && iNESCart.SaveGame[0] && iNESCart.SaveGameLen[0])
             size = iNESCart.SaveGameLen[0];
          else if (UNIFCart.battery && UNIFCart.SaveGame[0] && UNIFCart.SaveGameLen[0])
             size = UNIFCart.SaveGameLen[0];
-         else if (GameInfo && GameInfo->type == GIT_FDS)
-            size = FDSROM_size();
          else
             size = 0;
          break;

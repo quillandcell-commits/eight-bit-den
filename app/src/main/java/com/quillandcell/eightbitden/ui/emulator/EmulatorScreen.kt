@@ -196,7 +196,8 @@ fun EmulatorScreen(state: EmulatorState, vm: DenViewModel) {
             }
 
             // Drawn last so they sit above the touch layer and can be tapped.
-            if (!editingLayout) {
+            // Hidden while rewinding: the "⏪ Rewinding" label sits at the top centre then.
+            if (!editingLayout && !running.rewinding) {
                 QuickActionChips(
                     running, vm, Modifier.align(Alignment.TopStart).windowInsetsPadding(cutout).padding(start = 12.dp, top = 12.dp),
                     onChooseSide = { sidePickerOpen = true },

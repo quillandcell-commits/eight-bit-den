@@ -336,6 +336,20 @@ bool LibretroHost::readSrmIntoCore() {
     if (!ram || size == 0) return false;
     FILE* f = std::fopen(srmPath().c_str(), "rb");
     if (!f) return false;
+    // Disk games: the save is the whole disk image, so it must be exactly that size. Older
+    // builds could write a stale cartridge save (8 KB) for a disk game (FCEUmm patch 0003
+    // fixes the cause); loading it would overwrite the start of side A. Ignore it instead:
+    // the next disk write replaces it with the real image.
+    if (api_.den_fds_status && api_.den_fds_status() >= 0) {
+        std::fseek(f, 0, SEEK_END);
+        const long fileSize = std::ftell(f);
+        std::fseek(f, 0, SEEK_SET);
+        if (fileSize != static_cast<long>(size)) {
+            std::fclose(f);
+            DEN_LOGW("disk save is %ld bytes, the disk is %zu: ignored", fileSize, size);
+            return false;
+        }
+    }
     const size_t n = std::fread(ram, 1, size, f);  // shorter files (other emulators) load what they hold
     std::fclose(f);
     DEN_LOGI("battery save loaded (%zu bytes)", n);

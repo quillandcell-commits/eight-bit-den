@@ -12,10 +12,13 @@ GNU General Public License v2 or later (see libretro-fceumm/Copying).
     patches/0002-den-fds-auto-switch-fast-load.patch  adds automatic disk side switching (BIOS
                                         $E445 disk-ID check, Mesen's approach), a "drive busy"
                                         signal for fast disk loading, and direct side insert.
+    patches/0003-den-fds-save-after-cartridge.patch  src/drivers/libretro/libretro.c: a disk
+                                        game opened after a battery cartridge reported that
+                                        cartridge's stale (freed) 8 KB save as its own.
   Licences inside: FCEUmm (GPLv2+), nes_ntsc (LGPL 2.1+), md5.c (GPL), emu2413 (permissive),
   libretro-common (MIT). No non-commercial terms.
 
-  To update: copy a newer upstream over this folder (minus .git), re-apply patches/0001 and 0002, run
+  To update: copy a newer upstream over this folder (minus .git), re-apply patches/0001, 0002 and 0003, run
   native-tests, update the commit here and in app/src/main/assets/licenses/NOTICES.txt.
 
 third_party/clownresampler
